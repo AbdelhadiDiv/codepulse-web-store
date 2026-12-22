@@ -4759,9 +4759,14 @@ function pageHome(){
         <input type="text" id="g2g-hero-search" autocomplete="off">
         <button type="submit" class="btn btn-primary min-search-btn">${L3('بحث','Rechercher','Search')}</button>
       </form>
-      <div class="min-quick-tags">
-        <span>${L3('الأكثر طلباً:','Populaire :','Popular:')}</span>
-        ${(state.settings.popularTags||[]).map(tag=>`<a href="#/shop?search=${encodeURIComponent(tag)}">${esc(tag)}</a>`).join('')}
+      <div class="min-quick-tags cp-marquee-wrap">
+        <span class="cp-marquee-label">${L3('الأكثر طلباً:','Populaire :','Popular:')}</span>
+        <div class="cp-marquee-viewport">
+          <div class="cp-marquee-track">
+            ${(state.settings.popularTags||[]).map(tag=>`<a href="#/shop?search=${encodeURIComponent(tag)}">${esc(tag)}</a>`).join('')}
+            ${(state.settings.popularTags||[]).map(tag=>`<a href="#/shop?search=${encodeURIComponent(tag)}" aria-hidden="true">${esc(tag)}</a>`).join('')}
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -13440,6 +13445,15 @@ html,body{max-width:100%!important;overflow-x:hidden!important;}
 .cp-chat-meta{font-size:11px;opacity:.75;margin-bottom:3px;}
 .cp-chat-foot{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);background:var(--surface);}
 .cp-chat-foot input{flex:1;}
+
+/* Smooth Horizontal Marquee for Popular Tags */
+.cp-marquee-wrap{display:flex!important;align-items:center!important;gap:10px!important;overflow:hidden!important;width:100%!important;max-width:760px!important;margin:12px auto 0!important;}
+.cp-marquee-label{flex:0 0 auto;font-weight:800;white-space:nowrap;}
+.cp-marquee-viewport{flex:1 1 auto;overflow:hidden;min-width:0;direction:ltr;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
+.cp-marquee-track{display:inline-flex;align-items:center;gap:18px;white-space:nowrap;width:max-content;animation:cpMarqueeScroll 18s linear infinite;}
+.cp-marquee-viewport:hover .cp-marquee-track{animation-play-state:paused;}
+.cp-marquee-track a{display:inline-block;font-weight:800;text-decoration:none;transition:color .15s ease;}
+@keyframes cpMarqueeScroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
 </style>
 </body>
 </html>
