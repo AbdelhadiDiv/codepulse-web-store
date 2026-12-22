@@ -4835,9 +4835,12 @@ function pageHome(){
           <button type="button" class="min-tab ${g2gProductTab==='best'?'active':''}" onclick="setG2gProductTab('best')">${L3('الأكثر مبيعاً','Meilleures ventes','Best Sellers')}</button>
           <button type="button" class="min-tab ${g2gProductTab==='offers'?'active':''}" onclick="setG2gProductTab('offers')">${L3('العروض','Promotions','Offers')}</button>
         </div>
-        <a class="min-all-link" href="#/shop?cat=all">${L3('عرض الكل','Tout voir','View All')} ${arrow}</a>
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${renderProdViewToggle()}
+          <a class="min-all-link" href="#/shop?cat=all">${L3('عرض الكل','Tout voir','View All')} ${arrow}</a>
+        </div>
       </div>
-      <div class="prod-grid min-prod-grid">${(list.length ? list : allProducts.slice(0,8)).map(productCard).join('')}</div>
+      <div class="prod-grid min-prod-grid ${prodViewMode==='list'?'cp-list-view':''}">${(list.length ? list : allProducts.slice(0,8)).map(productCard).join('')}</div>
     </div>
   </section>
 
@@ -4968,6 +4971,7 @@ function pageShop(query){
             <button type="button" class="${viewMode==='z2u'?'active':''}" onclick="shopFilters.view='z2u';render();">${L3('شبكة العروض','Offres Z2U','Offers Grid')}</button>
             <button type="button" class="${viewMode==='cards'?'active':''}" onclick="shopFilters.view='cards';render();">${L3('البطاقات','Cartes','Cards')}</button>
           </div>
+          ${renderProdViewToggle(true)}
           <select class="input" onchange="setShopFilter('sort',this.value)">
             <option value="pop" ${shopFilters.sort==='pop'?'selected':''}>${t('sort_pop')}</option>
             <option value="new" ${shopFilters.sort==='new'?'selected':''}>${t('sort_new')}</option>
@@ -5005,7 +5009,7 @@ function pageShop(query){
       </div>` : ''}
       ${viewMode==='z2u'
         ? `<div class="z2u-offers-grid">${pageItems.map(z2uCompactCard).join('') || `<div class="empty-state" style="grid-column:1/-1;">—</div>`}</div>`
-        : `<div class="prod-grid">${pageItems.map(productCard).join('') || `<div class="empty-state" style="grid-column:1/-1;">—</div>`}</div>`}
+        : `<div class="prod-grid ${prodViewMode==='list'?'cp-list-view':''}">${pageItems.map(productCard).join('') || `<div class="empty-state" style="grid-column:1/-1;">—</div>`}</div>`}
       ${totalPages > 1 ? `<div class="z2u-pagination">
         ${Array.from({length:totalPages},(_,i)=>i+1).map(n=>`<button type="button" class="${n===curPage?'active':''}" onclick="shopFilters.page=${n};render();">${n}</button>`).join('')}
       </div>` : ''}
@@ -7870,6 +7874,24 @@ async function adminDeletePopularTag(index){
     render();
     showToast(t('toast_saved'));
   }catch(e){ showToast(e.message); }
+}
+let prodViewMode = localStorage.getItem('cp_prod_view') || 'grid';
+function setProdViewMode(mode, switchToCards){
+  prodViewMode = (mode === 'list') ? 'list' : 'grid';
+  localStorage.setItem('cp_prod_view', prodViewMode);
+  if(switchToCards && typeof shopFilters === 'object') shopFilters.view = 'cards';
+  render();
+}
+function renderProdViewToggle(switchToCards){
+  const sc = switchToCards ? 'true' : 'false';
+  return `<div class="cp-view-toggle" role="group" aria-label="View mode">
+    <button type="button" class="cp-view-btn ${prodViewMode==='list'?'active':''}" onclick="setProdViewMode('list',${sc})" title="${L3('عرض قائمة','Vue liste','List view')}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="4" cy="6" r="1.4" fill="currentColor"/><line x1="9" y1="6" x2="21" y2="6"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><line x1="9" y1="12" x2="21" y2="12"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/><line x1="9" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <button type="button" class="cp-view-btn ${prodViewMode==='grid'?'active':''}" onclick="setProdViewMode('grid',${sc})" title="${L3('عرض شبكة','Vue grille','Grid view')}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="3" width="4.5" height="4.5" rx="1"/><rect x="16.5" y="3" width="4.5" height="4.5" rx="1"/><rect x="3" y="9.75" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="9.75" width="4.5" height="4.5" rx="1"/><rect x="16.5" y="9.75" width="4.5" height="4.5" rx="1"/><rect x="3" y="16.5" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="16.5" width="4.5" height="4.5" rx="1"/><rect x="16.5" y="16.5" width="4.5" height="4.5" rx="1"/></svg>
+    </button>
+  </div>`;
 }
 let _promoIdx = 0;
 let _promoTimer = null;
@@ -13651,27 +13673,47 @@ html,body{max-width:100%!important;overflow-x:hidden!important;}
 .cp-pay-card:has(input:checked) .cp-pay-radio{border-color:#e50914;}
 .cp-pay-card:has(input:checked) .cp-pay-radio::after{content:'';position:absolute;inset:3px;border-radius:50%;background:#e50914;}
 /* Home Large Auto-Sliding Promo Banner */
-.cp-promo-section{padding:18px 0 4px;}
-.cp-promo-slider{position:relative;width:100%;height:340px;border-radius:16px;overflow:hidden;border:1px solid var(--border);background:#111;box-shadow:0 10px 28px rgba(0,0,0,.08);}
+.cp-promo-section{padding:20px 0 8px;}
+.cp-promo-section .container{max-width:1320px;}
+.cp-promo-slider{position:relative;width:100%;height:460px;border-radius:16px;overflow:hidden;border:1px solid var(--border);background:#111;box-shadow:0 12px 32px rgba(0,0,0,.1);}
 .cp-promo-track{display:flex;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,0,.2,1);direction:ltr;}
 .cp-promo-slide{flex:0 0 100%;width:100%;height:100%;position:relative;display:block;text-decoration:none;}
-.cp-promo-slide img{width:100%;height:100%;object-fit:cover;display:block;}
-.cp-promo-overlay{position:absolute;inset-inline:0;bottom:0;padding:22px 26px;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.25) 60%,transparent);color:#fff;direction:rtl;text-align:start;display:flex;flex-direction:column;gap:5px;align-items:flex-start;}
+.cp-promo-slide img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;}
+.cp-promo-overlay{position:absolute;inset-inline:0;bottom:0;padding:24px 28px;background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,.25) 60%,transparent);color:#fff;direction:rtl;text-align:start;display:flex;flex-direction:column;gap:5px;align-items:flex-start;}
 .cp-promo-tag{background:#e50914;color:#fff;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:6px;}
-.cp-promo-title{font-size:22px;font-weight:900;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.45);}
-.cp-promo-price{font-size:17px;font-weight:800;color:#fca5a5;}
-.cp-promo-nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:none;background:rgba(17,24,39,.55);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);z-index:2;transition:background .15s;}
+.cp-promo-title{font-size:24px;font-weight:900;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.45);}
+.cp-promo-price{font-size:18px;font-weight:800;color:#fca5a5;}
+.cp-promo-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:none;background:rgba(17,24,39,.55);color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);z-index:2;transition:background .15s;}
 .cp-promo-nav:hover{background:rgba(229,9,20,.9);}
 .cp-promo-nav.prev{left:14px;}
 .cp-promo-nav.next{right:14px;}
-.cp-promo-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:2;}
+.cp-promo-dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:2;}
 .cp-promo-dot{width:9px;height:9px;border-radius:50%;border:none;background:rgba(255,255,255,.45);cursor:pointer;padding:0;transition:width .2s,background .2s;}
 .cp-promo-dot.active{width:24px;border-radius:6px;background:#e50914;}
+@media (max-width:992px){.cp-promo-slider{height:340px;}}
 @media (max-width:768px){
-  .cp-promo-slider{height:200px;border-radius:12px;}
+  .cp-promo-slider{height:260px;border-radius:12px;}
   .cp-promo-overlay{padding:14px 16px;}
   .cp-promo-title{font-size:16px;}
-  .cp-promo-nav{width:32px;height:32px;font-size:13px;}
+  .cp-promo-nav{width:34px;height:34px;font-size:14px;}
+}
+/* Grid / List View Toggle & List Mode */
+.cp-view-toggle{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:3px;}
+.cp-view-btn{width:32px;height:30px;border:none;border-radius:7px;background:transparent;color:#9ca3af;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s;}
+.cp-view-btn:hover{color:var(--text);}
+.cp-view-btn.active{background:var(--bg);color:#111827;}
+html[data-theme="dark"] .cp-view-btn.active{color:#fff;}
+.prod-grid.cp-list-view,.min-prod-grid.cp-list-view{grid-template-columns:1fr!important;gap:12px!important;}
+.prod-grid.cp-list-view .product-card,.min-prod-grid.cp-list-view .product-card{display:flex!important;flex-direction:row!important;align-items:stretch!important;}
+.prod-grid.cp-list-view .product-card .p-thumb,.min-prod-grid.cp-list-view .product-card .p-thumb{width:155px!important;flex:0 0 155px!important;height:auto!important;min-height:135px;padding:12px!important;}
+.prod-grid.cp-list-view .product-card .p-body,.min-prod-grid.cp-list-view .product-card .p-body{flex:1!important;min-width:0!important;display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px!important;}
+.prod-grid.cp-list-view .product-card .p-name,.min-prod-grid.cp-list-view .product-card .p-name{min-height:auto!important;font-size:15px!important;}
+.prod-grid.cp-list-view .product-card .p-actions,.min-prod-grid.cp-list-view .product-card .p-actions{flex-direction:row!important;gap:8px!important;margin-top:8px!important;}
+.prod-grid.cp-list-view .product-card .p-actions .btn,.min-prod-grid.cp-list-view .product-card .p-actions .btn{width:auto!important;flex:1;padding:8px 12px!important;}
+@media (max-width:520px){
+  .prod-grid.cp-list-view .product-card .p-thumb,.min-prod-grid.cp-list-view .product-card .p-thumb{width:110px!important;flex:0 0 110px!important;min-height:110px;padding:8px!important;}
+  .prod-grid.cp-list-view .product-card .p-body,.min-prod-grid.cp-list-view .product-card .p-body{padding:10px!important;}
+  .prod-grid.cp-list-view .product-card .p-name,.min-prod-grid.cp-list-view .product-card .p-name{font-size:13px!important;}
 }
 </style>
 </body>
