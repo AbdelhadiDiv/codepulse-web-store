@@ -124,8 +124,9 @@ async function updateProfile(req, res) {
 
 function authProviders(req, res) {
   ok(res, {
-    googleClientId: process.env.GOOGLE_CLIENT_ID || '',
-    telegramBotUsername: process.env.TELEGRAM_BOT_USERNAME || '',
+    googleClientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
+    telegramBotUsername: (process.env.TELEGRAM_BOT_USERNAME || '').replace(/^@/, '').trim(),
+    telegramBotEnabled: Boolean((process.env.TELEGRAM_BOT_TOKEN || '').trim()),
   });
 }
 
@@ -136,14 +137,22 @@ async function googleLogin(req, res) {
   let name = (body.name || '').trim();
   let avatar = sanitizeAvatar(body.avatar || '');
   const idToken = (body.idToken || body.credential || '').trim();
+  const configuredClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+
+  if (configuredClientId && !idToken) {
+    return badRequest(res, 'رمز التحقق من Google (idToken) مطلوب / Google credential is required');
+  }
 
   if (idToken) {
     try {
       const resp = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
       if (!resp.ok) return unauthorized(res, 'تعذر التحقق من رمز Google / Invalid Google token');
       const info = await resp.json();
-      if (process.env.GOOGLE_CLIENT_ID && info.aud !== process.env.GOOGLE_CLIENT_ID) {
+      if (configuredClientId && info.aud !== configuredClientId) {
         return unauthorized(res, 'معرف تطبيق Google غير مطابق / Google client mismatch');
+      }
+      if (info.email_verified !== true && info.email_verified !== 'true') {
+        return unauthorized(res, 'بريد Google غير موثق / Google email not verified');
       }
       email = String(info.email || '').trim().toLowerCase();
       name = String(info.name || info.given_name || email.split('@')[0] || 'Google User').trim();
@@ -242,10 +251,14 @@ async function telegramLogin(req, res) {
   let body;
   try { body = await readBody(req); } catch (e) { return badRequest(res, e.message); }
 
-  const botToken = process.env.TELEGRAM_BOT_TOKEN || '';
-  if (botToken && body.hash) {
-    if (!verifyTelegramHash(body, botToken)) {
+  const botToken = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  if (botToken) {
+    if (!body.hash || !verifyTelegramHash(body, botToken)) {
       return unauthorized(res, 'توقيع Telegram غير صالح / Invalid Telegram signature');
+    }
+    const authDate = Number(body.auth_date || 0);
+    if (!authDate || Math.abs(Math.floor(Date.now() / 1000) - authDate) > 86400) {
+      return unauthorized(res, 'انتهت صلاحية جلسة Telegram، حاول مرة أخرى / Telegram auth expired');
     }
   }
 

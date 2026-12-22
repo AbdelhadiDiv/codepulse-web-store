@@ -5437,40 +5437,104 @@ function openModal(title, bodyHtml){
   if(bEl) bEl.innerHTML = bodyHtml || '';
   m.style.display = 'flex';
 }
-function openSocialLogin(provider){
+window.onGoogleGsiCredential = async function(resp){
+  if(!resp || !resp.credential) return;
+  try{
+    const r = await apiFetch('/auth/google', { method:'POST', body:{ idToken: resp.credential } });
+    state.authToken = r.token; saveSession(r.token);
+    state.user = r.user;
+    closeModal();
+    renderHeaderFooter();
+    showToast(L3('تم تسجيل الدخول بحساب Google بنجاح','Connexion Google réussie','Signed in with Google'));
+    loadMyApplications();
+    location.hash = state.cart && state.cart.length ? '#/checkout' : (r.user.role==='admin' ? '#/admin' : '#/account');
+  }catch(err){ showToast(err.message); }
+};
+window.onTelegramWidgetAuth = async function(tgUser){
+  if(!tgUser || !tgUser.hash) return;
+  try{
+    const r = await apiFetch('/auth/telegram', { method:'POST', body: tgUser });
+    state.authToken = r.token; saveSession(r.token);
+    state.user = r.user;
+    closeModal();
+    renderHeaderFooter();
+    showToast(L3('تم تسجيل الدخول بحساب Telegram بنجاح','Connexion Telegram réussie','Signed in with Telegram'));
+    loadMyApplications();
+    location.hash = state.cart && state.cart.length ? '#/checkout' : (r.user.role==='admin' ? '#/admin' : '#/account');
+  }catch(err){ showToast(err.message); }
+};
+async function openSocialLogin(provider){
+  if(!state.authProviders){
+    try{ state.authProviders = await apiFetch('/auth/providers'); }catch(e){ state.authProviders = {}; }
+  }
   const isG = provider === 'google';
-  const tgBot = state.authProviders && state.authProviders.telegramBotUsername ? state.authProviders.telegramBotUsername : '';
-  const body = isG ? `
-    <div style="padding:4px 0;">
-      <p class="muted" style="margin-bottom:12px;">${L3('سجّل الدخول فوراً بحسابك في Google لربط ملفك الشخصي وإتمام مشترياتك.','Connectez-vous rapidement avec votre compte Google','Sign in quickly with your Google account')}</p>
-      <div id="cp-google-gsi-slot" style="margin-bottom:10px;"></div>
-      <form onsubmit="submitSocialLogin(event,'google')" class="ok-form">
-        <div class="ok-field"><label>${L3('بريد Google الإلكتروني','Email Google','Google Email')}</label><input required type="email" id="soc-email" placeholder="name@gmail.com"></div>
-        <div class="ok-field"><label>${L3('الاسم الكامل','Nom complet','Full Name')}</label><input type="text" id="soc-name" placeholder="CodePulse User"></div>
-        <button class="ok-submit-btn" type="submit">${L3('دخول عبر Google','Connexion Google','Sign in with Google')}</button>
-      </form>
+  const gClientId = (state.authProviders && state.authProviders.googleClientId) || '';
+  const tgBot = (state.authProviders && state.authProviders.telegramBotUsername) || '';
+  const tgEnabled = Boolean(state.authProviders && state.authProviders.telegramBotEnabled);
+
+  const body = isG ? (gClientId ? `
+    <div style="padding:8px 0;text-align:center;">
+      <p class="muted" style="margin-bottom:14px;">${L3('اضغط على الزر الرسمي لاختيار حسابك في Google وتسجيل الدخول فوراً.','Cliquez sur le bouton officiel Google pour vous connecter.','Click the official Google button to sign in.')}</p>
+      <div id="cp-google-gsi-slot" style="display:flex;justify-content:center;min-height:48px;"></div>
     </div>` : `
+    <div style="padding:6px 0;">
+      <p style="font-weight:700;color:#b91c1c;margin-bottom:8px;">${L3('تسجيل Google الحقيقي غير مضبوط على الخادم بعد','Google OAuth non configuré','Google OAuth is not configured yet')}</p>
+      <p class="muted" style="font-size:13px;line-height:1.7;">${L3('لتفعيل الدخول الحقيقي عبر Google: أضف متغير البيئة GOOGLE_CLIENT_ID في لوحة Render (من Google Cloud Console ← Authorized JavaScript origins: رابط موقعك).','Ajoutez GOOGLE_CLIENT_ID dans Render.','Add GOOGLE_CLIENT_ID in Render Environment Variables.')}</p>
+    </div>`) : `
     <div style="padding:4px 0;">
-      <p class="muted" style="margin-bottom:12px;">${L3('اختر الدخول السريع عبر اسم مستخدم تيليغرام أو استلام رمز تحقق من البوت مباشرة.','Connectez-vous via Telegram ou recevez un code par le Bot.','Sign in via Telegram username or Bot OTP code.')}</p>
-      ${tgBot ? `<div style="margin-bottom:10px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-size:12.5px;">🤖 ${L3('رابط البوت:','Lien Bot :','Bot:') } <a href="https://t.me/${esc(tgBot)}" target="_blank" rel="noopener" style="font-weight:700;color:var(--accent);">@${esc(tgBot)}</a></div>` : ''}
-      <form onsubmit="submitSocialLogin(event,'telegram')" class="ok-form" style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);">
-        <div style="font-weight:800;font-size:13px;margin-bottom:8px;">${L3('الطريقة 1: دخول سريع باسم المستخدم','Option 1 : Nom d’utilisateur Telegram','Option 1: Quick Username Login')}</div>
-        <div class="ok-field"><label>${L3('اسم مستخدم Telegram','Nom d’utilisateur Telegram','Telegram Username')}</label><input required type="text" id="soc-tg-user" placeholder="@username"></div>
-        <div class="ok-field"><label>${L3('الاسم الظاهر (اختياري)','Nom affiché','Display Name')}</label><input type="text" id="soc-name" placeholder="Telegram User"></div>
-        <button class="ok-submit-btn" type="submit">${L3('دخول عبر Telegram','Connexion Telegram','Sign in with Telegram')}</button>
-      </form>
-      <form onsubmit="verifyTelegramBotCode(event)" class="ok-form">
-        <div style="font-weight:800;font-size:13px;margin-bottom:8px;">${L3('الطريقة 2: دخول برمز من البوت (Telegram ID)','Option 2 : Code via Bot Telegram','Option 2: Telegram Bot OTP Code')}</div>
-        <div class="ok-field"><label>${L3('معرف تيليغرام الرقمي (Telegram ID)','Telegram ID numérique','Numeric Telegram ID')}</label><input required type="text" id="soc-bot-id" placeholder="7505264491"></div>
-        <div style="display:flex;gap:8px;margin-bottom:10px;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="requestTelegramBotCode()">${L3('إرسال الكود عبر البوت','Envoyer code via Bot','Send Bot Code')}</button>
-          <span id="soc-bot-hint" class="muted" style="font-size:12px;align-self:center;"></span>
-        </div>
-        <div class="ok-field"><label>${L3('رمز التحقق (6 أرقام)','Code à 6 chiffres','6-digit Code')}</label><input required type="text" id="soc-bot-code" placeholder="123456"></div>
-        <button class="ok-submit-btn" type="submit">${L3('تأكيد الدخول عبر البوت','Vérifier et connecter','Verify Bot Login')}</button>
-      </form>
+      ${tgBot ? `
+        <p class="muted" style="margin-bottom:12px;text-align:center;">${L3('اضغط زر تيليغرام الرسمي لتسجيل الدخول بحسابك الحقيقي فوراً:','Connectez-vous avec le widget officiel Telegram :','Sign in instantly with the official Telegram button:')}</p>
+        <div id="cp-tg-widget-slot" style="display:flex;justify-content:center;min-height:44px;margin-bottom:14px;"></div>
+      ` : `
+        <p style="font-weight:700;color:#b91c1c;margin-bottom:8px;">${L3('تسجيل Telegram الحقيقي غير مضبوط على الخادم بعد','Widget Telegram non configuré','Telegram Login Widget is not configured yet')}</p>
+        <p class="muted" style="font-size:13px;line-height:1.7;margin-bottom:12px;">${L3('لتفعيل زر تيليغرام الرسمي: أضف TELEGRAM_BOT_USERNAME و TELEGRAM_BOT_TOKEN في متغيرات البيئة على Render، ثم أرسل /setdomain في @BotFather واضبط دومين موقعك.','Ajoutez TELEGRAM_BOT_USERNAME et TELEGRAM_BOT_TOKEN sur Render et configurez /setdomain dans @BotFather.','Add TELEGRAM_BOT_USERNAME and TELEGRAM_BOT_TOKEN in Render, then set /setdomain in @BotFather.')}</p>
+      `}
+      ${tgEnabled ? `
+        <form onsubmit="verifyTelegramBotCode(event)" class="ok-form" style="padding-top:12px;border-top:1px solid var(--border);">
+          <div style="font-weight:800;font-size:13px;margin-bottom:8px;">${L3('أو الدخول برمز تحقق حقيقي عبر البوت','Ou code OTP via le Bot Telegram','Or verify with Telegram Bot OTP')}</div>
+          <div class="ok-field"><label>${L3('معرف تيليغرام الرقمي (Telegram ID)','Telegram ID numérique','Numeric Telegram ID')}</label><input required type="text" id="soc-bot-id" placeholder="7505264491"></div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="requestTelegramBotCode()">${L3('إرسال الكود عبر البوت','Envoyer code via Bot','Send Bot Code')}</button>
+            <span id="soc-bot-hint" class="muted" style="font-size:12px;align-self:center;"></span>
+          </div>
+          <div class="ok-field"><label>${L3('رمز التحقق (6 أرقام)','Code à 6 chiffres','6-digit Code')}</label><input required type="text" id="soc-bot-code" placeholder="123456"></div>
+          <button class="ok-submit-btn" type="submit">${L3('تأكيد الدخول عبر البوت','Vérifier et connecter','Verify Bot Login')}</button>
+        </form>` : ''}
     </div>`;
-  openModal(isG ? L3('تسجيل الدخول عبر Google','Connexion Google','Google Sign-In') : L3('تسجيل الدخول عبر Telegram والبوت','Connexion Telegram & Bot','Telegram & Bot Sign-In'), body);
+  openModal(isG ? L3('تسجيل الدخول عبر Google','Connexion Google','Google Sign-In') : L3('تسجيل الدخول عبر Telegram','Connexion Telegram','Telegram Sign-In'), body);
+
+  if(isG && gClientId){
+    const renderGsi = () => {
+      const slot = document.getElementById('cp-google-gsi-slot');
+      if(!slot || !window.google || !window.google.accounts || !window.google.accounts.id) return;
+      window.google.accounts.id.initialize({ client_id: gClientId, callback: window.onGoogleGsiCredential });
+      window.google.accounts.id.renderButton(slot, { theme:'outline', size:'large', width:340, text:'continue_with' });
+    };
+    if(window.google && window.google.accounts && window.google.accounts.id){
+      renderGsi();
+    }else{
+      const sc = document.createElement('script');
+      sc.src = 'https://accounts.google.com/gsi/client';
+      sc.async = true;
+      sc.onload = renderGsi;
+      document.head.appendChild(sc);
+    }
+  }
+  if(!isG && tgBot){
+    const slot = document.getElementById('cp-tg-widget-slot');
+    if(slot){
+      slot.innerHTML = '';
+      const sc = document.createElement('script');
+      sc.src = 'https://telegram.org/js/telegram-widget.js?22';
+      sc.async = true;
+      sc.setAttribute('data-telegram-login', tgBot);
+      sc.setAttribute('data-size', 'large');
+      sc.setAttribute('data-userpic', 'true');
+      sc.setAttribute('data-request-access', 'write');
+      sc.setAttribute('data-onauth', 'onTelegramWidgetAuth(user)');
+      slot.appendChild(sc);
+    }
+  }
 }
 async function requestTelegramBotCode(){
   const idEl = document.getElementById('soc-bot-id');
