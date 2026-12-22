@@ -3637,7 +3637,7 @@ header.site-header{
   <div class="drawer-list" id="category-drawer-list"></div>
 </aside>
 
-<div class="market-nav-rail">
+<div class="market-nav-rail" id="market-nav-rail">
   <div class="container" id="market-nav-list"></div>
 </div>
 
@@ -4435,7 +4435,9 @@ function renderHeaderFooter(){
     `<button class="category-nav-trigger" type="button" onclick="handleCategoryTriggerClick(event)" onmouseenter="if(window.innerWidth>=900)openZ2uMegaMenu()">
       <span class="category-trigger-icon">${icon('grid',19)}</span><span>${L3('التصنيفات','Catégories','Categories')}</span>
     </button>` +
-    nav.map(n=>renderNavLink(n,false)).join('');
+    nav.map(n=>renderNavLink(n,false)).join('') +
+    `<button type="button" class="cp-rail-toggle-btn ${localStorage.getItem('cp_show_cat_rail')==='1'?'active':''}" id="cp-rail-toggle" onclick="toggleMarketNavRail()"><span>${L3('الأقسام','Catégories','Categories')}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>`;
+  applyMarketNavRailState();
   renderZ2uMegaMenu();
   document.getElementById('mobile-nav').innerHTML = nav.map(n=>renderNavLink(n,true)).join('');
 
@@ -8089,6 +8091,18 @@ function initPromoSlider(){
   _promoTimer = setInterval(() => {
     if(!_promoPaused && document.getElementById('cp-promo-track')) movePromoSlide(1);
   }, 4000);
+}
+function applyMarketNavRailState(){
+  const rail = document.getElementById('market-nav-rail');
+  const btn = document.getElementById('cp-rail-toggle');
+  const open = localStorage.getItem('cp_show_cat_rail') === '1';
+  if(rail) rail.classList.toggle('cp-rail-open', open);
+  if(btn) btn.classList.toggle('active', open);
+}
+function toggleMarketNavRail(){
+  const next = localStorage.getItem('cp_show_cat_rail') === '1' ? '0' : '1';
+  localStorage.setItem('cp_show_cat_rail', next);
+  applyMarketNavRailState();
 }
 function renderSearchDropdown(q){
   const dd = document.getElementById('cp-search-dropdown');
@@ -14119,6 +14133,14 @@ html[data-theme="dark"] .cp-view-btn.active{color:#fff;}
   .prod-grid.cp-list-view .product-card .p-body,.min-prod-grid.cp-list-view .product-card .p-body{padding:10px!important;}
   .prod-grid.cp-list-view .product-card .p-name,.min-prod-grid.cp-list-view .product-card .p-name{font-size:13px!important;}
 }
+/* Toggleable Market Category Rail */
+.market-nav-rail{display:none!important;}
+.market-nav-rail.cp-rail-open{display:block!important;}
+.cp-rail-toggle-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-weight:800;cursor:pointer;transition:background .15s,border-color .15s,color .15s;}
+.cp-rail-toggle-btn:hover,.cp-rail-toggle-btn.active{border-color:#E50914;color:#E50914;background:rgba(229,9,20,.06);}
+.cp-rail-toggle-btn svg{transition:transform .2s ease;}
+.cp-rail-toggle-btn.active svg{transform:rotate(180deg);}
+
 /* Header Search Click Dropdown (Clean Category & Product Picker) */
 header.site-header .header-search{overflow:visible!important;}
 .cp-search-dropdown{position:absolute;top:calc(100% + 8px);inset-inline:0;background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;box-shadow:0 18px 42px rgba(0,0,0,.16);padding:6px 0;z-index:9999;display:none;max-height:360px;overflow-y:auto;}
