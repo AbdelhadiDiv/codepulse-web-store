@@ -6194,23 +6194,27 @@ async function changeMyPassword(){
 /* ---- CONTACT PAGE ---- */
 function pageContact(){
   return `
-  <div class="page-title-bar"><div class="container"><h1>${t('contact_title')}</h1></div></div>
-  <div class="section container" style="max-width:640px;">
-    <p style="color:var(--text-muted);margin-bottom:20px;">${t('contact_lead')}</p>
-    <div class="admin-card" style="margin-bottom:20px;">
-      <div class="info-row">${icon('','0')}<span>${state.settings.email}</span></div>
-      <div class="info-row" style="margin-top:8px;"><span>${state.settings.phone}</span></div>
-      <a class="btn btn-primary btn-sm" style="margin-top:10px;" href="https://wa.me/${state.settings.whatsapp}" target="_blank" rel="noopener">${t('topbar_wa')}</a>
-      <div style="font-weight:700;font-size:14px;margin-top:18px;">${t('follow_us')}</div>
-      <div class="social-follow">${socialLinksHtml(16, true)}</div>
-    </div>
-    <form onsubmit="event.preventDefault(); showToast(t('toast_order')); this.reset();">
-      <div class="grid-2">
-        <div class="form-group"><label>${t('f_name')}</label><input required class="input" type="text"></div>
-        <div class="form-group"><label>${t('f_email')}</label><input required class="input" type="email"></div>
+  <div class="page-title-bar"><div class="container" style="text-align:center;"><h1 style="font-weight:900;">${t('contact_title')}</h1></div></div>
+  <div class="section container" style="max-width:660px;">
+    <p style="text-align:center;color:var(--text);font-size:17px;font-weight:800;margin-bottom:22px;">${t('contact_lead')}</p>
+    <div class="admin-card" style="margin-bottom:22px;padding:28px 22px;text-align:center;">
+      <div class="info-row" style="justify-content:center;font-size:17px;font-weight:800;direction:ltr;"><span>${esc(state.settings.email)}</span></div>
+      <div class="info-row" style="justify-content:center;margin-top:8px;font-size:17px;font-weight:800;direction:ltr;"><span>${esc(state.settings.phone)}</span></div>
+      <div style="margin-top:16px;">
+        <a class="btn btn-primary" style="min-width:170px;font-size:15px;font-weight:800;padding:10px 22px;" href="https://wa.me/${esc(state.settings.whatsapp)}" target="_blank" rel="noopener">${t('topbar_wa')}</a>
       </div>
-      <div class="form-group"><label>${t('f_message')}</label><textarea required class="input" rows="4"></textarea></div>
-      <button class="btn btn-primary" type="submit">${t('send_message')}</button>
+      <div style="font-weight:800;font-size:16px;margin-top:24px;margin-bottom:12px;">${t('follow_us')}</div>
+      <div class="social-follow" style="justify-content:center;gap:10px;flex-wrap:wrap;">${socialLinksHtml(16, true)}</div>
+    </div>
+    <form class="admin-card" style="padding:24px;" onsubmit="event.preventDefault(); showToast(t('toast_order')); this.reset();">
+      <div class="grid-2">
+        <div class="form-group"><label style="font-weight:800;">${t('f_name')}</label><input required class="input" type="text"></div>
+        <div class="form-group"><label style="font-weight:800;">${t('f_email')}</label><input required class="input" type="email"></div>
+      </div>
+      <div class="form-group"><label style="font-weight:800;">${t('f_message')}</label><textarea required class="input" rows="4"></textarea></div>
+      <div style="text-align:center;margin-top:8px;">
+        <button class="btn btn-primary" style="min-width:190px;font-size:15px;font-weight:800;padding:11px 24px;" type="submit">${t('send_message')}</button>
+      </div>
     </form>
   </div>`;
 }
