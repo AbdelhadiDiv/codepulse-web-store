@@ -4845,8 +4845,7 @@ function renderHomeShowcaseSections(allProducts, cats){
     { art: 'linear-gradient(135deg, #7fd1ff, #2a6cf0)', tag: L3('كل العروض','Toutes les offres','All Offers'), title: L3('العروض والباقات المميزة','Offres & Packs Spéciaux','Featured Deals & Bundles'), cat: 'all', items: allProducts.slice(0, 4) }
   ];
 
-  const featuredTopup = allProducts[0];
-  const topupTiles = allProducts.slice(1, 9);
+  const expCards = fillUnique(allProducts.filter(p => p.offer), allProducts).slice(0, 5);
   const giftStrip = fillUnique(allProducts.filter(p => ['giftcards','games','cards'].includes(p.cat)), allProducts).slice(0, 5);
   const serviceStrip = fillUnique(allProducts.filter(p => ['subscriptions','software','iptv','music'].includes(p.cat)), allProducts).slice(0, 5);
   const starSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
@@ -4899,28 +4898,26 @@ function renderHomeShowcaseSections(allProducts, cats){
     </div>
   </section>
 
-  ${featuredTopup ? `
-  <section class="cp-topup-band">
+  ${expCards.length ? `
+  <section class="cp-exp-section">
     <div class="container">
       <div class="cp-band-head">
         <h2>${L3('الأكثر طلباً وشحناً','Services Populaires','Trending Services & Top-Up')}</h2>
         <a href="#/shop?cat=all" class="cp-discover-pill light">${L3('عرض الكل','Tout voir','Discover All')} ›</a>
       </div>
-      <div class="cp-topup-layout">
-        <a href="#/product/${featuredTopup.id}" class="cp-topup-featured">
-          <img src="${esc(featuredTopup.img)}" alt="${esc(pname(featuredTopup))}">
-          <div class="cp-topup-feat-meta">
-            <strong>${esc(pname(featuredTopup))}</strong>
-            <span>${Number(featuredTopup.stock)||0} ${L3('متوفر','en stock','Available')} · ${fmtPrice(featuredTopup.price)}</span>
-          </div>
-        </a>
-        <div class="cp-topup-tiles">
-          ${topupTiles.map(p => `
-            <a href="#/product/${p.id}" class="cp-topup-tile">
-              <span class="cp-tile-badge">${fmtPrice(p.price)}</span>
-              <img src="${esc(p.img)}" alt="${esc(pname(p))}">
-              <span class="cp-tile-name">${esc(pname(p))}</span>
-            </a>
+      <div class="cp-exp-wrapper">
+        <div class="cp-exp-container">
+          ${expCards.map((p, idx) => `
+            <input class="cp-exp-input" type="radio" name="cp_exp_slide" id="cp-exp-${idx}" ${idx===0?'checked':''}>
+            <label for="cp-exp-${idx}" class="cp-exp-card" style="background-image:url('${esc(p.img)}');">
+              <div class="cp-exp-row">
+                <div class="cp-exp-icon">0${idx+1}</div>
+                <div class="cp-exp-desc">
+                  <h4>${esc(pname(p))}</h4>
+                  <p>${Number(p.stock)||0} ${L3('متوفر','en stock','In stock')} · ${fmtPrice(p.price)} <a href="#/product/${p.id}" class="cp-exp-cta" onclick="event.stopPropagation();">${L3('اشترِ الآن ←','Acheter →','Buy Now →')}</a></p>
+                </div>
+              </div>
+            </label>
           `).join('')}
         </div>
       </div>
@@ -14029,9 +14026,29 @@ html[data-theme="dark"] .cp-view-btn.active{color:#fff;}
 .cp-hot-more{display:block;text-align:center;padding:10px 14px;border-radius:9px;background:#111827;color:#fff;text-decoration:none;font-size:14px;font-weight:900;transition:background .15s;}
 .cp-hot-more:hover{background:#e50914;}
 
-.cp-topup-band{padding:44px 0;background:radial-gradient(circle at 15% 20%,rgba(229,9,20,.22),transparent 45%),#0b0f17;color:#fff;}
+.cp-exp-section{padding:44px 0;background:linear-gradient(135deg,#0d0e12,#1c1f26);color:#fff;}
+.cp-exp-section .cp-band-head h2{margin:0;font-size:26px!important;font-weight:900!important;color:#fff!important;}
+.cp-exp-wrapper{width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.cp-exp-container{height:430px;width:100%;display:flex;flex-wrap:nowrap;justify-content:center;align-items:stretch;gap:16px;}
+.cp-exp-input{display:none!important;}
+.cp-exp-card{width:100px;flex:0 0 auto;border-radius:1.5rem;background-size:cover;background-position:center;cursor:pointer;overflow:hidden;display:flex;align-items:flex-end;transition:all 0.6s cubic-bezier(0.28,-0.03,0,0.99);box-shadow:0 15px 30px rgba(0,0,0,.48);position:relative;border:1px solid rgba(255,255,255,.12);}
+.cp-exp-card::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.88),rgba(0,0,0,.2) 55%,transparent);opacity:.9;transition:.3s;}
+.cp-exp-row{color:#fff;display:flex;flex-wrap:nowrap;align-items:flex-end;position:relative;z-index:2;padding:20px;width:100%;}
+.cp-exp-icon{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);border-radius:50%;width:52px;height:52px;flex:0 0 52px;display:flex;justify-content:center;align-items:center;font-size:17px;font-weight:900;color:#fff;margin-inline-end:14px;}
+.cp-exp-desc{display:flex;justify-content:center;flex-direction:column;overflow:hidden;min-height:86px;width:390px;opacity:0;transform:translateY(20px);transition:all .5s ease;pointer-events:none;}
+.cp-exp-desc h4{margin:0 0 6px!important;font-size:19px!important;font-weight:900!important;color:#fff!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cp-exp-desc p{margin:0;font-size:14px;font-weight:700;line-height:1.45;color:#e5e7eb;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.cp-exp-cta{display:inline-flex;align-items:center;padding:5px 12px;border-radius:8px;background:#e50914;color:#fff!important;font-size:12.5px;font-weight:900;text-decoration:none;}
+.cp-exp-cta:hover{background:#b80710;}
+.cp-exp-input:checked + .cp-exp-card{width:520px;border-color:rgba(229,9,20,.6);}
+.cp-exp-input:checked + .cp-exp-card .cp-exp-desc{opacity:1!important;transform:translateY(0)!important;pointer-events:auto;}
+@media (max-width:960px){
+  .cp-exp-container{flex-direction:column;height:auto;gap:12px;}
+  .cp-exp-card{width:100%!important;height:86px;}
+  .cp-exp-input:checked + .cp-exp-card{width:100%!important;height:240px;}
+  .cp-exp-desc{width:100%;}
+}
 .cp-band-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;}
-.cp-topup-band .cp-band-head h2{margin:0;font-size:26px!important;font-weight:900!important;color:#fff!important;}
 .cp-band-head.dark h2{margin:0;font-size:26px!important;font-weight:900!important;color:var(--text)!important;}
 .cp-discover-pill{display:inline-flex;align-items:center;gap:4px;padding:7px 16px;border-radius:999px;border:1.5px solid var(--border);font-size:13.5px;font-weight:800;text-decoration:none;color:var(--text);}
 .cp-discover-pill:hover{border-color:#e50914;color:#e50914;}
