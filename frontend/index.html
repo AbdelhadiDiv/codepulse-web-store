@@ -4827,23 +4827,6 @@ function pageHome(){
     </div>
   </section>
 
-  <section class="min-section min-products-section">
-    <div class="container">
-      <div class="min-products-head">
-        <div class="min-tabs" role="tablist">
-          <button type="button" class="min-tab ${g2gProductTab==='recent'?'active':''}" onclick="setG2gProductTab('recent')">${L3('المنتجات','Produits','Products')}</button>
-          <button type="button" class="min-tab ${g2gProductTab==='best'?'active':''}" onclick="setG2gProductTab('best')">${L3('الأكثر مبيعاً','Meilleures ventes','Best Sellers')}</button>
-          <button type="button" class="min-tab ${g2gProductTab==='offers'?'active':''}" onclick="setG2gProductTab('offers')">${L3('العروض','Promotions','Offers')}</button>
-        </div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          ${renderProdViewToggle()}
-          <a class="min-all-link" href="#/shop?cat=all">${L3('عرض الكل','Tout voir','View All')} ${arrow}</a>
-        </div>
-      </div>
-      <div class="prod-grid min-prod-grid ${prodViewMode==='list'?'cp-list-view':''}">${(list.length ? list : allProducts.slice(0,8)).map(productCard).join('')}</div>
-    </div>
-  </section>
-
   ${renderHomeShowcaseSections(allProducts, cats)}
 
   <section class="min-section min-bottom-bar">
@@ -5015,7 +4998,7 @@ function renderFaqOnly(){
 }
 
 /* ---- SHOP PAGE ---- */
-let shopFilters = { search:'', cat:'', min:'', max:'', instock:false, sort:'pop', offersOnly:false, page:1, view:'z2u' };
+let shopFilters = { search:'', cat:'', min:'', max:'', instock:false, sort:'pop', offersOnly:false, page:1, view:'cards' };
 let shopFilterOpen = false;
 function toggleShopFilter(){ shopFilterOpen = !shopFilterOpen; render(); }
 function z2uCompactCard(p){
@@ -5092,7 +5075,7 @@ function pageShop(query){
   const activeCatObj = (state.categories||[]).find(c=>c.id===shopFilters.cat);
   const heroTitle = activeCatObj ? catName(activeCatObj) : (shopFilters.offersOnly ? t('nav_offers') : t('nav_shop'));
   const countForCat = (cid) => state.products.filter(p=>!cid || p.cat===cid).length;
-  const viewMode = shopFilters.view || 'z2u';
+  const viewMode = shopFilters.view || 'cards';
 
   return `
   <div class="min-page-head">
