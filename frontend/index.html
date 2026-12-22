@@ -5004,6 +5004,16 @@ function pageProduct(id){
     )
   ).sort((a,b)=>a.price-b.price);
   const isInstant = !!(p.instantDelivery || p.botProductId);
+  const catObj = (state.categories||[]).find(c=>c.id===p.cat);
+  const otherSellersList = offers.length
+    ? offers
+    : state.products.filter(pp => pp.id !== p.id && pp.cat === p.cat && (Number(pp.stock)||0) > 0).slice(0, 5);
+  const minOfferPrice = otherSellersList.length ? Math.min(...otherSellersList.map(o => Number(o.price)||0)) : p.price;
+  const pctDiscount = (p.oldPrice && p.oldPrice > p.price) ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+  const posPct = getProductPositivePercent(p);
+  const sellerHref = p.sellerId ? `#/seller/${esc(p.sellerId)}` : '#/contact';
+  const sellerDisplayName = p.sellerName || 'CodePulse';
+
   return `
   <div class="page-title-bar">
     <div class="container">
@@ -5011,75 +5021,123 @@ function pageProduct(id){
     </div>
   </div>
   <div class="section">
-    <div class="container product-detail">
-      <div class="pd-gallery"><img src="${esc(p.img)}" alt="${pname(p)}"></div>
-      <div>
-        <h1 class="pd-title">${pname(p)}</h1>
-        <div class="p-stars">${starRow(p.rating)}<span class="rating-num">(${p.reviews})</span></div>
-        <div class="pd-price-row">
-          <span class="pd-price">${fmtPrice(p.price)}</span>
-          ${p.oldPrice ? `<span class="pd-price-old">${fmtPrice(p.oldPrice)}</span>` : ''}
-        </div>
-        <div style="margin:4px 0 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          ${stockStatusBadge(p.stock)}
-          ${isInstant ? `<span class="instant-pill">${L3('تسليم تلقائي فوري','Livraison instantanée','Instant Auto-Delivery')}</span>` : ''}
-        </div>
-        <div class="p-seller-row" style="margin:8px 0 12px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);">
-          <a href="${p.sellerId?`#/seller/${esc(p.sellerId)}`:'#/shop'}" class="p-seller-link">
-            ${renderSellerAvatarHtml(p, 'p-seller-avatar')}
-            <span style="font-weight:800;font-size:13.5px;">${esc(p.sellerName||'CodePulse')}</span>
-            ${p.sellerVerified?`<span class="verified-badge">${L3('موثّق','Vérifié','Verified')}</span>`:''}
-            ${p.isTopSeller?`<span class="p-top-badge">★ ${L3('أفضل بائع','Top Vendeur','Top Seller')}</span>`:''}
-          </a>
-          ${renderProductVoteBar(p)}
-        </div>
-        <p style="color:var(--text-muted);font-size:14.5px;white-space:pre-line;">${esc((p.desc&&(p.desc[state.lang]||p.desc.ar))||'')}</p>
-
-        <div class="pd-section">
-          <div class="pd-label">${t('pd_options')}</div>
-          <div class="variant-options" id="variant-options">
-            ${(p.variants||[]).map((v,i)=>`<button class="variant-btn ${i===pdSelectedVariant?'selected':''}" onclick="selectVariant(${i})">${esc(v)}</button>`).join('')}
+    <div class="container z2u-pd-layout">
+      <div class="z2u-pd-main">
+        <div class="z2u-pd-card">
+          <div class="z2u-pd-topgrid">
+            <div class="z2u-pd-poster">
+              <img src="${esc(p.img)}" alt="${pname(p)}">
+              ${pctDiscount > 0 ? `<span class="z2u-offer-badge">-${pctDiscount}%</span>` : ''}
+            </div>
+            <div class="z2u-pd-info">
+              <h1 class="pd-title" style="margin-top:0;">${pname(p)}</h1>
+              <div class="z2u-pd-specs-mini">
+                <div class="z2u-spec-item"><span class="z2u-spec-ico">🌐</span><div><strong>${L3('عالمي','Global','Global')}</strong><small>${L3('يعمل في جميع الدول','Activable partout','Worldwide activation')}</small></div></div>
+                <div class="z2u-spec-item"><span class="z2u-spec-ico">⚡</span><div><strong>${L3('سرعة التسليم','Livraison','Delivery Time')}</strong><small>${isInstant ? L3('فوري تلقائي','Instantané','Instant Auto') : L3('15 دقيقة','15 minutes','15 minutes')}</small></div></div>
+                <div class="z2u-spec-item"><span class="z2u-spec-ico">💻</span><div><strong>${L3('الأجهزة المدعومة','Appareils','Works on')}</strong><small>${L3('جميع الأجهزة','Tous appareils','All Devices')}</small></div></div>
+                <div class="z2u-spec-item"><span class="z2u-spec-ico">🛡️</span><div><strong>${L3('حماية الضمان','Garantie Escrow','Escrow Protection')}</strong><small>${L3('مضمون 100%','Garanti 100%','100% Protected')}</small></div></div>
+                <div class="z2u-spec-item"><span class="z2u-spec-ico">📦</span><div><strong>${L3('التصنيف','Catégorie','Category')}</strong><small>${esc(catObj ? catName(catObj) : 'Digital')}</small></div></div>
+                <div class="z2u-spec-item"><span class="z2u-spec-ico">⭐</span><div><strong>${L3('التقييم','Évaluation','Rating')}</strong><small>${posPct}% (${p.reviews||0})</small></div></div>
+              </div>
+              <div class="z2u-pd-notice">
+                <strong>ⓘ ${L3('ملاحظة مهمة للمشتري','Note importante','Important Notice')}</strong>
+                <p>${L3('يتم تسليم هذا المنتج الرقمي بأمان عبر نظام الضمان (Escrow). تأكد من قراءة الوصف والمواصفات أدناه قبل تأكيد الشراء.','Produit numérique livré via système Escrow sécurisé. Lisez la description ci-dessous avant d\'acheter.','This digital product is delivered securely under Escrow buyer protection. Please review specifications below before checkout.')}</p>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div class="pd-section">
-          <div class="pd-label">${t('pd_qty')}</div>
-          <div class="qty-stepper">
-            <button onclick="changeQty(-1)">−</button><span id="qty-display">${pdQty}</span><button onclick="changeQty(1)">+</button>
+          <div class="z2u-pd-section">
+            <h3 class="z2u-pd-sec-title">${L3('مواصفات ووصف المنتج','Spécifications du produit','Product Specification')}</h3>
+            <div class="z2u-pd-spec-box">${esc((p.desc&&(p.desc[state.lang]||p.desc.ar))||L3('تسليم رقمي فوري مع ضمان كامل.','Livraison numérique instantanée.','Instant digital delivery with full warranty.'))}</div>
           </div>
+
+          ${(p.variants && p.variants.length) ? `
+          <div class="z2u-pd-section">
+            <h3 class="z2u-pd-sec-title">${t('pd_options')}</h3>
+            <div class="z2u-denoms-grid" id="variant-options">
+              ${(p.variants||[]).map((v,i)=>`<button type="button" class="z2u-denom-btn ${i===pdSelectedVariant?'selected':''}" onclick="selectVariant(${i})"><span>${esc(v)}</span><strong>${fmtPrice(p.price)}</strong></button>`).join('')}
+            </div>
+          </div>` : ''}
         </div>
 
-        <div class="pd-actions">
-          ${(Number(p.stock)||0) <= 0
-            ? `<button class="btn btn-primary" style="flex:1;opacity:.5;cursor:not-allowed;" disabled>${t('stock_rejected')}</button>`
-            : `<button class="btn btn-primary" style="flex:1;" onclick="addToCart('${p.id}',pdSelectedVariant,pdQty); ">${t('add_cart')}</button>
-               <button class="btn btn-accent" style="flex:1;" onclick="addToCart('${p.id}',pdSelectedVariant,pdQty); location.hash='#/checkout';">${t('buy_now')}</button>`}
-        </div>
-
-        <div class="pd-section">
-          <div class="info-row">${icon('truck',18)}<div><strong>${t('pd_delivery_t')}</strong><br>${t('pd_delivery_d')}</div></div>
-          <div class="info-row">${icon('headset',18)}<div><strong>${t('pd_support_t')}</strong><br>${t('pd_support_d')}</div></div>
+        <div class="z2u-pd-card" id="other-sellers-section" style="margin-top:18px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+            <h3 class="z2u-pd-sec-title" style="margin:0;">${L3('بائعون آخرون (Other Sellers)','Autres vendeurs (Other Sellers)','Other Sellers')} (${otherSellersList.length})</h3>
+            <span class="muted" style="font-size:12.5px;">${L3('قارن الأسعار واختر البائع الأنسب','Comparez les offres','Compare seller offers & ratings')}</span>
+          </div>
+          ${otherSellersList.length ? `
+          <div class="z2u-other-sellers-list">
+            ${otherSellersList.map(o => `
+            <div class="z2u-os-row">
+              <div class="z2u-os-seller">
+                <a href="${o.sellerId?`#/seller/${esc(o.sellerId)}`:'#/shop'}" class="p-seller-link">
+                  ${renderSellerAvatarHtml(o, 'p-seller-avatar')}
+                  <div>
+                    <div style="font-weight:800;font-size:13.5px;">${esc(o.sellerName||'CodePulse')} ${o.sellerVerified?`<span class="verified-badge">${L3('موثّق','Vérifié','Verified')}</span>`:''} ${o.isTopSeller?`<span class="p-top-badge">★ ${L3('أفضل بائع','Top','Top Seller')}</span>`:''}</div>
+                    <div style="font-size:12px;color:var(--text-muted);">${pname(o)} · <span style="color:#047857;font-weight:700;">👍 ${getProductPositivePercent(o)}%</span></div>
+                  </div>
+                </a>
+              </div>
+              <div class="z2u-os-meta">
+                <span>${(o.instantDelivery||o.botProductId)?`<span class="instant-pill">${L3('فوري','Instantané','Instant')}</span>`:L3('يدوي','Manuel','Manual')}</span>
+                <span class="muted" style="font-size:12.5px;">${Number(o.stock)||0} ${L3('متوفر','dispo','in stock')}</span>
+              </div>
+              <div class="z2u-os-actions">
+                <strong style="font-size:16px;color:#e11d48;">${fmtPrice(o.price)}</strong>
+                <button class="btn btn-primary btn-sm" onclick="addToCart('${o.id}',0,1);location.hash='#/checkout';">${t('buy_now')}</button>
+                <a class="btn btn-outline btn-sm" href="#/product/${o.id}">${L3('عرض','Voir','View')}</a>
+              </div>
+            </div>`).join('')}
+          </div>` : `<div class="empty-state" style="padding:18px;">${L3('لا توجد عروض لبائعين آخرين حالياً','Aucune autre offre pour le moment','No other seller offers right now')}</div>`}
         </div>
       </div>
+
+      <aside class="z2u-pd-buybox">
+        <div class="z2u-pd-card z2u-buybox-inner">
+          <div class="z2u-buybox-seller">
+            <a href="${sellerHref}" class="p-seller-link">
+              ${renderSellerAvatarHtml(p, 'p-seller-avatar')}
+              <div>
+                <div style="font-weight:800;font-size:14px;">${esc(sellerDisplayName)} ${p.sellerVerified?`<span class="verified-badge">${L3('موثّق','Vérifié','Verified')}</span>`:''}</div>
+                <div style="font-size:12px;color:#047857;font-weight:800;">👍 ${posPct}% ${p.isTopSeller?`· ★ ${L3('أفضل بائع','Top','Top Seller')}`:''}</div>
+              </div>
+            </a>
+            <a href="${sellerHref}" class="z2u-chat-btn">${L3('تواصل','Chat','Chat')}</a>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0;">
+            ${stockStatusBadge(p.stock)}
+            ${renderProductVoteBar(p)}
+          </div>
+
+          <div style="text-align:center;margin:14px 0 8px;">
+            <div class="qty-stepper" style="margin:0 auto 8px;display:inline-flex;">
+              <button onclick="changeQty(-1)">−</button><span id="qty-display">${pdQty}</span><button onclick="changeQty(1)">+</button>
+            </div>
+            <div class="muted" style="font-size:12.5px;">1 = ${fmtPrice(p.price)}</div>
+          </div>
+
+          <div style="margin:12px 0;">
+            ${p.oldPrice && p.oldPrice > p.price ? `<div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;"><span class="pd-price-old">${fmtPrice(p.oldPrice)}</span><span class="z2u-disc-pill">-${pctDiscount}%</span></div>` : ''}
+            <div style="font-size:28px;font-weight:900;color:var(--text);line-height:1.1;">${fmtPrice(p.price)}</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+            ${(Number(p.stock)||0) <= 0
+              ? `<button class="btn btn-primary btn-block" disabled style="opacity:.5;cursor:not-allowed;">${t('stock_rejected')}</button>`
+              : `<button class="btn btn-primary btn-block" style="padding:13px;font-size:15px;font-weight:800;" onclick="addToCart('${p.id}',pdSelectedVariant,pdQty); location.hash='#/checkout';">${t('buy_now')}</button>
+                 <button class="btn btn-outline btn-block" onclick="addToCart('${p.id}',pdSelectedVariant,pdQty);">${t('add_cart')}</button>`}
+          </div>
+
+          ${otherSellersList.length ? `<a href="javascript:void(0)" onclick="document.getElementById('other-sellers-section').scrollIntoView({behavior:'smooth'})" style="display:block;text-align:center;margin-top:12px;font-size:13px;font-weight:800;color:#e11d48;text-decoration:none;">+${otherSellersList.length} ${L3('عروض أخرى تبدأ من','offres dès','Offers From')} ${fmtPrice(minOfferPrice)}</a>` : ''}
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted);display:flex;flex-direction:column;gap:6px;">
+            <div>✓ ${t('pd_delivery_t')} — ${t('pd_delivery_d')}</div>
+            <div>✓ ${t('pd_support_t')}</div>
+          </div>
+        </div>
+      </aside>
     </div>
-    ${offers.length ? `
-    <div class="container" style="margin-top:28px;">
-      <div class="admin-card">
-        <div style="font-weight:700;font-size:16px;margin-bottom:12px;">${L3('عروض بائعين آخرين لنفس المنتج (مقارنة الأسعار)','Autres offres vendeurs pour ce produit','Other Seller Offers for This Product')}</div>
-        <div style="overflow-x:auto;">
-          <table class="admin-table cp-offers-table">
-            <thead><tr><th>${L3('البائع','Vendeur','Seller')}</th><th>${L3('التسليم','Livraison','Delivery')}</th><th>${t('a_stock')}</th><th>${t('a_price')}</th><th>${t('a_actions')}</th></tr></thead>
-            <tbody>${offers.map(o=>`<tr>
-              <td>${o.sellerId?`<a href="#/seller/${esc(o.sellerId)}" style="font-weight:700;color:var(--primary);">${esc(o.sellerName)}</a>`:esc(state.settings.storeName[state.lang])} ${o.sellerVerified?`<span class="verified-badge">${L3('موثّق','Vérifié','Verified')}</span>`:''}</td>
-              <td>${(o.instantDelivery||o.botProductId)?`<span class="instant-pill">${L3('فوري','Instantané','Instant')}</span>`:L3('يدوي','Manuel','Manual')}</td>
-              <td>${Number(o.stock)||0}</td>
-              <td><strong>${fmtPrice(o.price)}</strong></td>
-              <td><button class="btn btn-primary btn-sm" onclick="addToCart('${o.id}',0,1);location.hash='#/checkout';">${t('buy_now')}</button> <a class="btn btn-ghost btn-sm" href="#/product/${o.id}">${L3('عرض','Voir','View')}</a></td>
-            </tr>`).join('')}</tbody>
-          </table>
-        </div>
-      </div>
-    </div>` : ''}
   </div>
   <div class="section alt">
     <div class="container">
@@ -5088,7 +5146,7 @@ function pageProduct(id){
     </div>
   </div>`;
 }
-function selectVariant(i){ pdSelectedVariant=i; document.querySelectorAll('.variant-btn').forEach((b,idx)=>b.classList.toggle('selected',idx===i)); }
+function selectVariant(i){ pdSelectedVariant=i; document.querySelectorAll('.variant-btn,.z2u-denom-btn').forEach((b,idx)=>b.classList.toggle('selected',idx===i)); }
 function changeQty(d){ pdQty = Math.max(1,pdQty+d); document.getElementById('qty-display').textContent = pdQty; }
 
 /* ---- CART PAGE ---- */
@@ -13158,6 +13216,40 @@ html,body{max-width:100%!important;overflow-x:hidden!important;}
 .cp-vote-pct{font-size:11.5px;font-weight:800;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;padding:2px 7px;border-radius:999px;}
 .p-like-btn.liked{color:#047857;border-color:#6ee7b7;background:#ecfdf5;}
 .p-dislike-btn.disliked{color:#be123c;border-color:#fda4af;background:#fff1f2;}
+
+/* Z2U Style Product Detail Layout & Other Sellers */
+.z2u-pd-layout{display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:start;}
+@media(max-width:960px){.z2u-pd-layout{grid-template-columns:1fr;}}
+.z2u-pd-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.z2u-pd-topgrid{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start;}
+@media(max-width:640px){.z2u-pd-topgrid{grid-template-columns:1fr;}}
+.z2u-pd-poster{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:var(--surface-2,#f3f4f6);aspect-ratio:4/5;}
+@media(max-width:640px){.z2u-pd-poster{aspect-ratio:16/10;}}
+.z2u-pd-poster img{width:100%;height:100%;object-fit:cover;display:block;}
+.z2u-pd-specs-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0;}
+.z2u-spec-item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-size:12.5px;}
+.z2u-spec-ico{font-size:16px;line-height:1.2;}
+.z2u-spec-item strong{display:block;font-size:12.5px;font-weight:800;}
+.z2u-spec-item small{display:block;font-size:11.5px;color:var(--text-muted);}
+.z2u-pd-notice{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.6;}
+.z2u-pd-notice p{margin:4px 0 0;}
+.z2u-pd-section{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);}
+.z2u-pd-sec-title{margin:0 0 10px;font-size:15px;font-weight:900;padding-inline-start:10px;border-inline-start:3px solid #e11d48;}
+.z2u-pd-spec-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:13.5px;white-space:pre-line;line-height:1.7;}
+.z2u-denoms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.z2u-denom-btn{text-align:start;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;flex-direction:column;gap:4px;}
+.z2u-denom-btn span{font-size:13px;font-weight:800;}
+.z2u-denom-btn strong{font-size:12.5px;color:var(--text-muted);}
+.z2u-denom-btn.selected{border:2px solid #e11d48;background:#fff1f2;}
+.z2u-buybox-inner{position:sticky;top:16px;}
+.z2u-buybox-seller{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.z2u-chat-btn{background:#10b981;color:#fff;font-weight:800;font-size:12.5px;padding:5px 12px;border-radius:6px;text-decoration:none;flex:0 0 auto;}
+.z2u-disc-pill{background:#fff1f2;color:#e11d48;border:1px solid #fda4af;font-size:11.5px;font-weight:800;padding:1px 6px;border-radius:4px;}
+.z2u-other-sellers-list{display:flex;flex-direction:column;gap:10px;}
+.z2u-os-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);}
+.z2u-os-seller{min-width:200px;flex:1;}
+.z2u-os-meta{display:flex;align-items:center;gap:10px;}
+.z2u-os-actions{display:flex;align-items:center;gap:8px;}
 </style>
 </body>
 </html>
