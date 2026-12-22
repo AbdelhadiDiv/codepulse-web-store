@@ -4752,7 +4752,42 @@ function pageHome(){
       ? allProducts.filter(p=>p.offer).slice(0,8)
       : allProducts.slice(0,8);
 
+  const customSlides = Array.isArray(state.settings.promoSlides) ? state.settings.promoSlides.filter(s => s && s.img) : [];
+  const promoSlides = customSlides.length ? customSlides : (
+    (allProducts.filter(p => p.offer).length ? allProducts.filter(p => p.offer) : allProducts)
+      .slice(0, 5)
+      .map(p => ({ img: p.img, title: pname(p), link: `#/product/${p.id}`, badge: L3('عرض جديد','Nouvelle offre','New Offer'), price: fmtPrice(p.price) }))
+  );
+  const promoBannerHtml = promoSlides.length ? `
+  <section class="cp-promo-section">
+    <div class="container">
+      <div class="cp-promo-slider" id="cp-promo-slider" onmouseenter="pausePromoSlider(true)" onmouseleave="pausePromoSlider(false)">
+        <div class="cp-promo-track" id="cp-promo-track">
+          ${promoSlides.map(s => `
+            <a href="${esc(s.link || '#/shop?filter=offers')}" class="cp-promo-slide">
+              <img src="${esc(s.img)}" alt="${esc(s.title || 'Offer')}">
+              ${(s.title || s.badge || s.price) ? `
+                <div class="cp-promo-overlay">
+                  ${s.badge ? `<span class="cp-promo-tag">${esc(s.badge)}</span>` : ''}
+                  ${s.title ? `<div class="cp-promo-title">${esc(s.title)}</div>` : ''}
+                  ${s.price ? `<div class="cp-promo-price">${esc(s.price)}</div>` : ''}
+                </div>` : ''}
+            </a>
+          `).join('')}
+        </div>
+        ${promoSlides.length > 1 ? `
+          <button type="button" class="cp-promo-nav prev" onclick="movePromoSlide(-1)" aria-label="Previous">&#10094;</button>
+          <button type="button" class="cp-promo-nav next" onclick="movePromoSlide(1)" aria-label="Next">&#10095;</button>
+          <div class="cp-promo-dots" id="cp-promo-dots">
+            ${promoSlides.map((_, i) => `<button type="button" class="cp-promo-dot ${i===0?'active':''}" onclick="goPromoSlide(${i})" aria-label="Slide ${i+1}"></button>`).join('')}
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  </section>` : '';
+
   return `
+  ${promoBannerHtml}
   <section class="min-hero">
     <div class="container min-hero-inner">
       <h1>${L3('اشتراكاتك وبطاقاتك الرقمية في مكان واحد','Vos abonnements et cartes numériques','Digital Products & Subscriptions')}</h1>
@@ -7339,6 +7374,30 @@ function adminTabContent(){
             <button type="button" aria-label="حذف" onclick="adminDeletePopularTag(${i})" style="width:20px;height:20px;border-radius:50%;border:none;background:#E50914;color:#fff;font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">×</button>
           </span>`).join('') : `<span style="color:var(--text-muted);font-size:13px;">${popularEmpty}</span>`}
       </div>
+      <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);">
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${L3('بانر إعلانات العروض المتحركة (صور الرئيسية)','Bannière des offres (Accueil)','Home Promo Slideshow Banners')}</div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;">${L3('أضف صور العروض الجديدة لتظهر في المساحة الكبيرة أعلى الرئيسية وتتحرك تلقائياً.','Ajoutez vos images promotionnelles pour le carrousel d\'accueil.','Upload or paste image URLs for the auto-sliding home banner.')}</div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input class="input" id="s-promo-img" placeholder="${L3('رابط الصورة (أو ارفع ملفاً)','URL de l\'image','Image URL')}">
+          <input class="input" id="s-promo-title" placeholder="${L3('عنوان العرض (اختياري)','Titre (optionnel)','Offer title (optional)')}">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+          <input class="input" id="s-promo-link" style="flex:1;min-width:160px;" placeholder="${L3('رابط عند الضغط (مثال: #/shop?filter=offers)','Lien (ex: #/shop)','Click link (optional)')}">
+          <label class="btn btn-outline" style="cursor:pointer;flex:0 0 auto;">
+            ${L3('رفع صورة من الجهاز','Téléverser image','Upload Image')}
+            <input type="file" accept="image/*" style="display:none;" onchange="adminUploadPromoFile(this)">
+          </label>
+          <button type="button" class="btn btn-primary" style="flex:0 0 auto;" onclick="adminAddPromoSlide()">${popularAddLabel}</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;">
+          ${(state.settings.promoSlides||[]).map((sl,i)=>`
+            <div style="position:relative;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--bg);">
+              <img src="${esc(sl.img)}" alt="" style="width:100%;height:88px;object-fit:cover;display:block;">
+              ${sl.title ? `<div style="padding:5px 8px;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(sl.title)}</div>` : ''}
+              <button type="button" onclick="adminDeletePromoSlide(${i})" style="position:absolute;top:5px;left:5px;width:22px;height:22px;border-radius:50%;border:none;background:#E50914;color:#fff;font-size:14px;line-height:1;cursor:pointer;">×</button>
+            </div>`).join('')}
+        </div>
+      </div>
       <div class="grid-2" style="margin-top:22px;">
         <div class="form-group"><label>${t('a_store_name')} (AR)</label><input class="input" id="s-name-ar" value="${state.settings.storeName.ar}"></div>
         <div class="form-group"><label>${t('a_store_name')} (FR/EN)</label><input class="input" id="s-name-fr" value="${state.settings.storeName.fr}"></div>
@@ -7812,6 +7871,74 @@ async function adminDeletePopularTag(index){
     showToast(t('toast_saved'));
   }catch(e){ showToast(e.message); }
 }
+let _promoIdx = 0;
+let _promoTimer = null;
+let _promoPaused = false;
+function pausePromoSlider(v){ _promoPaused = !!v; }
+function goPromoSlide(idx){
+  const track = document.getElementById('cp-promo-track');
+  if(!track) return;
+  const count = track.children.length;
+  if(!count) return;
+  _promoIdx = ((idx % count) + count) % count;
+  track.style.transform = `translateX(-${_promoIdx * 100}%)`;
+  const dots = document.querySelectorAll('#cp-promo-dots .cp-promo-dot');
+  dots.forEach((d, i) => d.classList.toggle('active', i === _promoIdx));
+}
+function movePromoSlide(delta){ goPromoSlide(_promoIdx + delta); }
+function initPromoSlider(){
+  if(_promoTimer){ clearInterval(_promoTimer); _promoTimer = null; }
+  const track = document.getElementById('cp-promo-track');
+  if(!track || track.children.length <= 1) return;
+  _promoIdx = 0;
+  _promoTimer = setInterval(() => {
+    if(!_promoPaused && document.getElementById('cp-promo-track')) movePromoSlide(1);
+  }, 4000);
+}
+function adminUploadPromoFile(input){
+  const file = input && input.files && input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    const img = new Image();
+    img.onload = function(){
+      const maxW = 1400;
+      const scale = img.width > maxW ? (maxW / img.width) : 1;
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL('image/jpeg', 0.85);
+      const el = document.getElementById('s-promo-img');
+      if(el) el.value = dataUrl;
+      showToast(state.lang==='ar' ? 'تم تجهيز الصورة — اضغط إضافة للحفظ' : 'Image ready — click Add to save');
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+async function adminAddPromoSlide(){
+  const img = (document.getElementById('s-promo-img')?.value || '').trim();
+  const title = (document.getElementById('s-promo-title')?.value || '').trim();
+  const link = (document.getElementById('s-promo-link')?.value || '').trim();
+  if(!img){ showToast(state.lang==='ar' ? 'أدخل رابط الصورة أو ارفع صورة أولاً' : 'Provide an image URL or upload one'); return; }
+  const promoSlides = [...(state.settings.promoSlides||[]), { img, title, link }];
+  try{
+    await apiFetch('/settings', { method:'PUT', body:{ promoSlides } });
+    state.settings.promoSlides = promoSlides;
+    render();
+    showToast(t('toast_saved'));
+  }catch(e){ showToast(e.message); }
+}
+async function adminDeletePromoSlide(index){
+  const promoSlides = (state.settings.promoSlides||[]).filter((_,i)=>i!==index);
+  try{
+    await apiFetch('/settings', { method:'PUT', body:{ promoSlides } });
+    state.settings.promoSlides = promoSlides;
+    render();
+    showToast(t('toast_saved'));
+  }catch(e){ showToast(e.message); }
+}
 async function adminAddReview(){
   const nameEl = document.getElementById('rev-name');
   const starsEl = document.getElementById('rev-stars');
@@ -7885,6 +8012,7 @@ function render(){
   const isDashRoute = (segs[0]==='account' || segs[0]==='seller-dashboard') && !!state.user;
   document.body.classList.toggle('cp-dashboard-mode', isDashRoute);
   app.innerHTML = html;
+  initPromoSlider();
   document.title = title;
   highlightActiveNav();
   if(!isSameRoute){
@@ -13522,6 +13650,29 @@ html,body{max-width:100%!important;overflow-x:hidden!important;}
 .cp-pay-radio{width:18px;height:18px;border-radius:50%;border:2px solid #cbd5e1;flex:0 0 18px;position:relative;transition:border-color .15s ease;}
 .cp-pay-card:has(input:checked) .cp-pay-radio{border-color:#e50914;}
 .cp-pay-card:has(input:checked) .cp-pay-radio::after{content:'';position:absolute;inset:3px;border-radius:50%;background:#e50914;}
+/* Home Large Auto-Sliding Promo Banner */
+.cp-promo-section{padding:18px 0 4px;}
+.cp-promo-slider{position:relative;width:100%;height:340px;border-radius:16px;overflow:hidden;border:1px solid var(--border);background:#111;box-shadow:0 10px 28px rgba(0,0,0,.08);}
+.cp-promo-track{display:flex;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,0,.2,1);direction:ltr;}
+.cp-promo-slide{flex:0 0 100%;width:100%;height:100%;position:relative;display:block;text-decoration:none;}
+.cp-promo-slide img{width:100%;height:100%;object-fit:cover;display:block;}
+.cp-promo-overlay{position:absolute;inset-inline:0;bottom:0;padding:22px 26px;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.25) 60%,transparent);color:#fff;direction:rtl;text-align:start;display:flex;flex-direction:column;gap:5px;align-items:flex-start;}
+.cp-promo-tag{background:#e50914;color:#fff;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:6px;}
+.cp-promo-title{font-size:22px;font-weight:900;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.45);}
+.cp-promo-price{font-size:17px;font-weight:800;color:#fca5a5;}
+.cp-promo-nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:none;background:rgba(17,24,39,.55);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);z-index:2;transition:background .15s;}
+.cp-promo-nav:hover{background:rgba(229,9,20,.9);}
+.cp-promo-nav.prev{left:14px;}
+.cp-promo-nav.next{right:14px;}
+.cp-promo-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:2;}
+.cp-promo-dot{width:9px;height:9px;border-radius:50%;border:none;background:rgba(255,255,255,.45);cursor:pointer;padding:0;transition:width .2s,background .2s;}
+.cp-promo-dot.active{width:24px;border-radius:6px;background:#e50914;}
+@media (max-width:768px){
+  .cp-promo-slider{height:200px;border-radius:12px;}
+  .cp-promo-overlay{padding:14px 16px;}
+  .cp-promo-title{font-size:16px;}
+  .cp-promo-nav{width:32px;height:32px;font-size:13px;}
+}
 </style>
 </body>
 </html>
