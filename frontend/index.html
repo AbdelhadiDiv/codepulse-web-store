@@ -5282,12 +5282,12 @@ function pageProduct(id){
           </div>` : ''}
         </div>
 
+        ${otherSellersList.length ? `
         <div class="z2u-pd-card" id="other-sellers-section" style="margin-top:18px;">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-            <h3 class="z2u-pd-sec-title" style="margin:0;">${L3('بائعون آخرون (Other Sellers)','Autres vendeurs (Other Sellers)','Other Sellers')} (${otherSellersList.length})</h3>
+            <h3 class="z2u-pd-sec-title" style="margin:0;">${L3('بائعون آخرون','Autres vendeurs','Other Sellers')} (${otherSellersList.length})</h3>
             <span class="muted" style="font-size:12.5px;">${L3('قارن الأسعار واختر البائع الأنسب','Comparez les offres','Compare seller offers & ratings')}</span>
           </div>
-          ${otherSellersList.length ? `
           <div class="z2u-other-sellers-list">
             ${otherSellersList.map(o => `
             <div class="z2u-os-row">
@@ -5310,8 +5310,8 @@ function pageProduct(id){
                 <a class="btn btn-outline btn-sm" href="#/product/${o.id}">${L3('عرض','Voir','View')}</a>
               </div>
             </div>`).join('')}
-          </div>` : `<div class="empty-state" style="padding:18px;">${L3('لا توجد عروض لبائعين آخرين حالياً','Aucune autre offre pour le moment','No other seller offers right now')}</div>`}
-        </div>
+          </div>
+        </div>` : ''}
       </div>
 
       <aside class="z2u-pd-buybox">
@@ -14018,14 +14018,17 @@ html,body{max-width:100%!important;overflow-x:hidden!important;}
 .z2u-os-meta{display:flex;align-items:center;gap:10px;}
 .z2u-os-actions{display:flex;align-items:center;gap:8px;}
 @media(max-width:768px){
-  .z2u-pd-layout{display:flex!important;flex-direction:column!important;}
+  .z2u-pd-layout{display:flex!important;flex-direction:column!important;gap:14px!important;}
   .z2u-pd-buybox{order:-1!important;width:100%!important;}
   .z2u-pd-main{width:100%!important;}
+  .z2u-pd-card{padding:14px!important;}
   .z2u-buybox-inner{position:static!important;}
-  .z2u-pd-topgrid{grid-template-columns:84px 1fr!important;gap:12px!important;}
-  .z2u-pd-poster{aspect-ratio:1/1!important;border-radius:8px!important;}
-  .z2u-pd-specs-mini{grid-template-columns:1fr!important;gap:6px!important;}
-  .z2u-spec-item{align-items:center!important;padding:9px 10px!important;}
+  .z2u-pd-topgrid{grid-template-columns:1fr!important;gap:12px!important;}
+  .z2u-pd-poster{height:185px!important;aspect-ratio:auto!important;border-radius:10px!important;}
+  .z2u-pd-info .pd-title{font-size:20px!important;text-align:center!important;}
+  .z2u-pd-specs-mini{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
+  .z2u-spec-item{align-items:center!important;padding:9px 10px!important;gap:7px!important;}
+  .z2u-denoms-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
   .z2u-os-row{flex-direction:column!important;align-items:stretch!important;}
   .z2u-os-actions{justify-content:space-between!important;}
 }
