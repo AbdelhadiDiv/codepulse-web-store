@@ -13112,7 +13112,8 @@ body{background:var(--bg)!important;color:var(--text)!important;}
   .p-name{font-size:14.5px!important;}
 }
 @media (max-width:360px){
-  .min-cats-grid,.prod-grid,.min-prod-grid{grid-template-columns:1fr!important;}
+  .min-cats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
+  .prod-grid,.min-prod-grid,.shop-page-grid,.simple-products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
 }
 
 /* Auth Panel (Clean Stacked Card + Outlined Fields + Action Links) */
@@ -13465,6 +13466,24 @@ html,body{max-width:100%!important;overflow-x:hidden!important;}
 @keyframes cpMarqueeScroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
 .cp-av-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;}
 .cp-online-dot{position:absolute;top:-1px;inset-inline-end:-1px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid #ffffff;box-shadow:0 0 0 1px rgba(34,197,94,.35);}
+
+/* Mobile: Keep product cards 2-per-row side by side with compact spacing */
+@media (max-width:640px){
+  .prod-grid,.min-prod-grid,.shop-page-grid,.simple-products{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important;
+  }
+  .product-card .p-thumb{padding:10px!important;}
+  .product-card .p-body{padding:9px 8px 10px!important;}
+  .product-card .p-name{font-size:12.5px!important;line-height:1.35!important;min-height:34px!important;}
+  .product-card .p-price{font-size:14px!important;}
+  .product-card .p-actions{flex-direction:column!important;gap:5px!important;margin-top:6px!important;}
+  .product-card .p-actions .btn{width:100%!important;padding:7px 6px!important;font-size:11px!important;height:auto!important;min-height:32px!important;}
+  .product-card .p-seller-row{flex-wrap:wrap!important;gap:4px!important;padding-top:6px!important;margin-top:6px!important;}
+  .product-card .p-seller-avatar,.product-card .p-seller-initial{width:22px!important;height:22px!important;flex:0 0 22px!important;font-size:10px!important;}
+  .product-card .p-seller-name{max-width:74px!important;font-size:11px!important;}
+  .product-card .p-vote-btn,.product-card .p-pos-rate{font-size:10px!important;padding:2px 5px!important;}
+}
 </style>
 </body>
 </html>
