@@ -4464,7 +4464,7 @@ function renderHeaderFooter(){
 
   const loginEl = document.querySelector('.header-login');
   if(loginEl){
-    loginEl.setAttribute('href', state.user ? (state.user.role==='admin' ? '#/admin' : '#/account') : '#/login');
+    loginEl.setAttribute('href', state.user ? (state.user.role==='admin' ? '#/admin' : 'dashboard.html') : '#/login');
   }
   const avatarSlot = document.getElementById('header-user-avatar');
   const loginSvg = document.getElementById('header-login-svg');
@@ -5104,7 +5104,7 @@ function pageProduct(id){
                 <div style="font-size:12px;color:#047857;font-weight:800;">${posPct}% ${L3('إيجابي','positif','positive')} ${p.isTopSeller?`· ${L3('أفضل بائع','Top','Top Seller')}`:''}</div>
               </div>
             </a>
-            <button type="button" class="z2u-chat-btn" style="border:0;cursor:pointer;" onclick="openBuyerSellerChat('${esc(p.sellerId||'store_admin')}','${esc(sellerDisplayName)}','${esc(p.id)}','${esc(p.nameAr||p.nameEn||'')}','${esc(p.sellerAvatar||(!p.sellerId?'codepulse-logo.jpg':''))}')">${L3('تواصل','Chat','Chat')}</button>
+            <button type="button" class="z2u-chat-btn" style="border:0;cursor:pointer;" onclick="goToChatPage('${esc(p.sellerId||'store_admin')}','${esc(sellerDisplayName)}','${esc(p.id)}','${esc(p.nameAr||p.nameEn||'')}','${esc(p.sellerAvatar||(!p.sellerId?'codepulse-logo.jpg':''))}')">${L3('تواصل','Chat','Chat')}</button>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0;">
@@ -5873,6 +5873,21 @@ function handleProfileAvatar(input){
   reader.readAsDataURL(file);
 }
 let _chatState = { open:false, peerId:'', peerName:'', peerAvatar:'', productId:'', productName:'', messages:[], timer:null };
+function goToChatPage(peerId, peerName, productId, productName, peerAvatar){
+  if(!state.user){
+    showToast(L3('يجب تسجيل الدخول لمراسلة البائع','Connectez-vous pour discuter','Please sign in to chat with the seller'));
+    location.hash = '#/login';
+    return;
+  }
+  const qs = new URLSearchParams({
+    peerId: peerId || 'store_admin',
+    peerName: peerName || 'CodePulse',
+    productId: productId || '',
+    productName: productName || '',
+    peerAvatar: peerAvatar || '',
+  });
+  location.href = 'chat.html?' + qs.toString();
+}
 function closeBuyerChat(){
   _chatState.open = false;
   if(_chatState.timer){ clearInterval(_chatState.timer); _chatState.timer = null; }

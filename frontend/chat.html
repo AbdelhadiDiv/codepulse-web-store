@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodePulse Chat - بوابة المحادثات الآمنة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #e11d48;
+      --amber-bg: #f59e0b;
+      --amber-text: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+    .chat-shell {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      height: 100vh;
+      width: 100%;
+    }
+    .chat-sidebar {
+      background: var(--surface);
+      border-inline-end: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+    }
+    .sb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .sb-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 900;
+      font-size: 16px;
+    }
+    .sb-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .sb-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-link {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .sb-search-wrap {
+      padding: 12px 14px 8px;
+    }
+    .sb-search {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .sb-filters {
+      display: flex;
+      gap: 6px;
+      padding: 6px 14px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sb-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sb-pill.active {
+      background: var(--bg);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .sb-threads {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .thread-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background .12s ease;
+    }
+    .thread-item:hover, .thread-item.active {
+      background: #f3f4f6;
+    }
+    .avatar-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex: 0 0 40px;
+    }
+    .avatar-init {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+      flex: 0 0 40px;
+    }
+    .thread-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .thread-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .thread-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .thread-last {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .unread-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .chat-main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: var(--surface);
+      min-width: 0;
+    }
+    .safety-banner {
+      margin: 14px 18px 0;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.6;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .safety-banner svg {
+      flex: 0 0 auto;
+      margin-top: 2px;
+    }
+    .welcome-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .welcome-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin: 12px 0 4px;
+    }
+    .welcome-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 20px;
+    }
+    .policy-card {
+      max-width: 520px;
+      width: 100%;
+      text-align: start;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-size: 13.5px;
+      line-height: 1.8;
+    }
+    .policy-card ul {
+      margin: 8px 0 0;
+      padding-inline-start: 20px;
+    }
+    .active-chat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-top: 12px;
+      gap: 10px;
+    }
+    .active-peer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .product-pill {
+      padding: 7px 18px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg-row {
+      display: flex;
+      width: 100%;
+    }
+    .msg-row.me { justify-content: flex-end; }
+    .msg-row.them { justify-content: flex-start; }
+    .msg-bubble {
+      max-width: min(76%, 540px);
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .msg-row.me .msg-bubble {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+    .msg-meta {
+      font-size: 11px;
+      opacity: .72;
+      margin-bottom: 3px;
+    }
+    .compose-bar {
+      display: flex;
+      gap: 10px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .compose-input {
+      flex: 1;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .compose-send {
+      height: 42px;
+      padding: 0 22px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mobile-back { display: none; }
+    @media (max-width: 768px) {
+      .chat-shell { grid-template-columns: 1fr; }
+      .chat-shell.in-chat .chat-sidebar { display: none; }
+      .chat-shell:not(.in-chat) .chat-main { display: none; }
+      .mobile-back { display: inline-flex; }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-shell" id="chat-shell">
+    <aside class="chat-sidebar">
+      <div class="sb-head">
+        <a href="index.html" class="sb-brand">
+          <img src="codepulse-logo.jpg" alt="CodePulse">
+          <span>CodePulse Chat</span>
+        </a>
+        <div class="sb-actions">
+          <a href="dashboard.html" class="btn-link">لوحة التحكم</a>
+          <a href="index.html" class="btn-link">المتجر</a>
+        </div>
+      </div>
+      <div class="sb-search-wrap">
+        <input type="search" id="sb-search" class="sb-search" placeholder="بحث في المحادثات..." oninput="renderThreads()">
+      </div>
+      <div class="sb-filters">
+        <button type="button" class="sb-pill active" data-filter="all" onclick="setFilter('all', this)">الكل</button>
+        <button type="button" class="sb-pill" data-filter="unread" onclick="setFilter('unread', this)">غير مقروء</button>
+        <button type="button" class="sb-pill" data-filter="read" onclick="setFilter('read', this)">مقروء</button>
+      </div>
+      <div class="sb-threads" id="sb-threads"></div>
+    </aside>
+
+    <main class="chat-main">
+      <div class="safety-banner">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <div>
+          <strong>تنبيه أمني من CodePulse:</strong>
+          يُمنع منعاً باتاً تبادل الحسابات الشخصية أو أرقام الهاتف أو روابط التواصل الخارجية (واتساب / تيليغرام) أو إتمام الدفع خارج المنصة. أي مخالفة لهذه السياسة قد تؤدي إلى <strong>حظر حسابك نهائياً من المنصة</strong>.
+        </div>
+      </div>
+
+      <div id="welcome-view" class="welcome-box">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="1.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <h1 class="welcome-title">مرحباً بك في محادثات CodePulse</h1>
+        <p class="welcome-sub">اختر محادثة من القائمة الجانبية للبدء بأمان</p>
+        <div class="policy-card">
+          <strong>سياسة الأمان وحماية الحساب:</strong>
+          <ul>
+            <li>لا تشارك معلومات الدخول أو الحسابات الشخصية في الدردشة إلا بعد تأكيد الطلب رسمياً.</li>
+            <li>يُمنع طلب أو إرسال وسائل تواصل خارجية لإجراء صفقات خاصة خارج المنصة.</li>
+            <li>جميع المدفوعات والمحادثات يجب أن تتم داخل منصة CodePulse لحماية حقك بالضمان (Escrow).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="active-view" style="display:none;flex:1;flex-direction:column;min-height:0;">
+        <div class="active-chat-head">
+          <div class="active-peer">
+            <button type="button" class="btn-link mobile-back" onclick="backToList()">رجوع</button>
+            <div id="peer-avatar-slot"></div>
+            <div>
+              <strong id="peer-name-el" style="font-size:15px;"></strong>
+              <div style="font-size:11.5px;color:#10b981;font-weight:700;">متصل عبر نظام الضمان</div>
+            </div>
+          </div>
+          <a href="dashboard.html" class="btn-link">لوحة الحساب</a>
+        </div>
+        <div id="product-pill" class="product-pill" style="display:none;"></div>
+        <div class="messages-area" id="messages-area"></div>
+        <form class="compose-bar" onsubmit="sendMessage(event)">
+          <input type="text" id="msg-input" class="compose-input" maxlength="1000" required placeholder="اكتب رسالتك بأمان هنا (يُمنع تبادل الحسابات الشخصية)...">
+          <button type="submit" class="compose-send">إرسال</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const API_BASE = location.origin + '/api';
+    let token = '';
+    try { token = localStorage.getItem('dc_token') || ''; } catch (e) {}
+    if (!token) { location.replace('index.html#/login'); }
+
+    let currentUser = null;
+    let threads = [];
+    let filterMode = 'all';
+    let activePeer = { peerId: '', peerName: '', peerAvatar: '', productId: '', productName: '' };
+
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    async function apiFetch(path, opts) {
+      opts = opts || {};
+      const res = await fetch(API_BASE + path, {
+        method: opts.method || 'GET',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.status === 401) { location.replace('index.html#/login'); return {}; }
+      if (!res.ok) throw new Error(json.error || ('HTTP ' + res.status));
+      return json;
+    }
+
+    function setFilter(mode, btn) {
+      filterMode = mode;
+      document.querySelectorAll('.sb-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderThreads();
+    }
+
+    function renderThreads() {
+      const q = (document.getElementById('sb-search').value || '').trim().toLowerCase();
+      const box = document.getElementById('sb-threads');
+      const filtered = threads.filter(t => {
+        if (filterMode === 'unread' && !(t.unreadCount > 0)) return false;
+        if (filterMode === 'read' && (t.unreadCount > 0)) return false;
+        if (q && !String(t.peerName || '').toLowerCase().includes(q) && !String(t.lastMessage || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        box.innerHTML = '<div style="text-align:center;color:#6b7280;padding:28px 12px;font-size:13px;">لا توجد محادثات مطابقة</div>';
+        return;
+      }
+      box.innerHTML = filtered.map(t => {
+        const init = String(t.peerName || 'U').trim().charAt(0).toUpperCase();
+        const av = t.peerAvatar
+          ? `<img src="${esc(t.peerAvatar)}" class="avatar-img" alt="">`
+          : `<span class="avatar-init">${esc(init)}</span>`;
+        const isAct = activePeer.peerId === t.peerId;
+        return `<div class="thread-item ${isAct ? 'active' : ''}" onclick="selectThread('${esc(t.peerId)}','${esc(t.peerName)}','${esc(t.peerAvatar||'')}','${esc(t.productId||'')}','${esc(t.productName||'')}')">
+          ${av}
+          <div class="thread-meta">
+            <div class="thread-top">
+              <span class="thread-name">${esc(t.peerName)}</span>
+              ${t.unreadCount > 0 ? `<span class="unread-badge">${t.unreadCount}</span>` : ''}
+            </div>
+            <div class="thread-last">${esc(t.lastMessage || '')}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function selectThread(peerId, peerName, peerAvatar, productId, productName) {
+      activePeer = { peerId, peerName, peerAvatar, productId, productName };
+      document.getElementById('chat-shell').classList.add('in-chat');
+      document.getElementById('welcome-view').style.display = 'none';
+      document.getElementById('active-view').style.display = 'flex';
+      document.getElementById('peer-name-el').textContent = peerName || 'CodePulse';
+      const init = String(peerName || 'C').trim().charAt(0).toUpperCase();
+      document.getElementById('peer-avatar-slot').innerHTML = peerAvatar
+        ? `<img src="${esc(peerAvatar)}" class="avatar-img" alt="">`
+        : `<span class="avatar-init">${esc(init)}</span>`;
+      const pp = document.getElementById('product-pill');
+      if (productName) {
+        pp.style.display = 'block';
+        pp.innerHTML = 'بخصوص المنتج: <strong>' + esc(productName) + '</strong>';
+      } else {
+        pp.style.display = 'none';
+      }
+      renderThreads();
+      loadMessages(false);
+    }
+
+    function backToList() {
+      document.getElementById('chat-shell').classList.remove('in-chat');
+    }
+
+    async function loadMessages(silent) {
+      if (!activePeer.peerId || !currentUser) return;
+      try {
+        const r = await apiFetch('/chat/messages?peerId=' + encodeURIComponent(activePeer.peerId));
+        const items = r.items || [];
+        const area = document.getElementById('messages-area');
+        if (!items.length) {
+          area.innerHTML = '<div style="text-align:center;color:#6b7280;padding:32px 12px;font-size:13px;">ابدأ المحادثة الآن بأمان داخل المنصة</div>';
+          return;
+        }
+        const isMe = m => m.senderId === currentUser.id || (currentUser.role === 'admin' && m.senderId === 'store_admin');
+        area.innerHTML = items.map(m => `
+          <div class="msg-row ${isMe(m) ? 'me' : 'them'}">
+            <div class="msg-bubble">
+              <div class="msg-meta"><strong>${esc(m.senderName)}</strong> · ${esc((m.createdAt || '').slice(11, 16))}</div>
+              <div>${esc(m.text)}</div>
+            </div>
+          </div>
+        `).join('');
+        if (!silent) area.scrollTop = area.scrollHeight;
+      } catch (e) {}
+    }
+
+    async function sendMessage(e) {
+      e.preventDefault();
+      const inp = document.getElementById('msg-input');
+      const text = (inp.value || '').trim();
+      if (!text || !activePeer.peerId) return;
+      inp.value = '';
+      try {
+        await apiFetch('/chat/messages', {
+          method: 'POST',
+          body: {
+            peerId: activePeer.peerId,
+            productId: activePeer.productId || null,
+            productName: activePeer.productName || '',
+            text,
+          },
+        });
+        await loadMessages(false);
+        await loadThreads();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function loadThreads() {
+      try {
+        const r = await apiFetch('/chat/threads');
+        threads = r.items || [];
+        renderThreads();
+      } catch (e) {}
+    }
+
+    (async function init() {
+      try {
+        const me = await apiFetch('/auth/me');
+        currentUser = me.user;
+        await loadThreads();
+        const qs = new URLSearchParams(location.search);
+        const pId = qs.get('peerId');
+        if (pId) {
+          selectThread(
+            pId,
+            qs.get('peerName') || 'CodePulse',
+            qs.get('peerAvatar') || '',
+            qs.get('productId') || '',
+            qs.get('productName') || ''
+          );
+        }
+        setInterval(() => {
+          loadThreads();
+          if (activePeer.peerId) loadMessages(true);
+        }, 3500);
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodePulse Dashboard - لوحة تحكم الحساب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #e11d48;
+      --green: #059669;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 900;
+      font-size: 17px;
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .hero {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .user-box { display: flex; align-items: center; gap: 14px; }
+    .user-av { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+    .user-init { width: 60px; height: 60px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi span { display: block; font-size: 12.5px; color: var(--muted); }
+    .kpi strong { font-size: 20px; font-weight: 900; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+    .grid-2 .card { margin-top: 0; }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-head h2 { margin: 0; font-size: 16px; font-weight: 900; }
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .row-item:last-child { border-bottom: 0; }
+    .pill { padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #f3f4f6; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .quota-bar { height: 8px; border-radius: 999px; background: #e5e7eb; overflow: hidden; margin: 8px 0; }
+    .quota-fill { height: 100%; background: var(--primary); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <img src="codepulse-logo.jpg" alt="CodePulse">
+        <span>لوحة تحكم الحساب — CodePulse</span>
+      </a>
+      <div class="top-actions">
+        <a href="chat.html" class="btn btn-green">المحادثات المباشرة</a>
+        <a href="index.html" class="btn">العودة للمتجر</a>
+        <a href="index.html#/account" class="btn">الإعدادات المتقدمة</a>
+        <button type="button" class="btn" onclick="logout()">تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="dash-root">
+    <div class="card" style="text-align:center;padding:36px;">جاري تحميل لوحة التحكم...</div>
+  </main>
+
+  <script>
+    const API_BASE = location.origin + '/api';
+    let token = '';
+    try { token = localStorage.getItem('dc_token') || ''; } catch (e) {}
+    if (!token) { location.replace('index.html#/login'); }
+
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    async function apiFetch(path, opts) {
+      opts = opts || {};
+      const res = await fetch(API_BASE + path, {
+        method: opts.method || 'GET',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.status === 401) { location.replace('index.html#/login'); return {}; }
+      if (!res.ok) {
+        const e = new Error(json.error || ('HTTP ' + res.status));
+        e.code = json.code;
+        e.feeDzd = json.feeDzd;
+        throw e;
+      }
+      return json;
+    }
+    function logout() {
+      try { localStorage.removeItem('dc_token'); } catch (e) {}
+      location.href = 'index.html';
+    }
+
+    let avatarDraft = '';
+    function onAvatarPick(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 256, ratio = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * ratio);
+          c.height = Math.round(img.height * ratio);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          avatarDraft = c.toDataURL('image/jpeg', 0.85);
+          document.getElementById('pf-av-prev').src = avatarDraft;
+          document.getElementById('pf-av-prev').style.display = 'block';
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const body = {
+        name: document.getElementById('pf-name').value.trim(),
+        phone: document.getElementById('pf-phone').value.trim(),
+      };
+      const urlVal = (document.getElementById('pf-av-url').value || '').trim();
+      if (avatarDraft) body.avatar = avatarDraft;
+      else if (urlVal) body.avatar = urlVal;
+      try {
+        await apiFetch('/auth/me', { method: 'PUT', body });
+        avatarDraft = '';
+        alert('تم حفظ البيانات بنجاح');
+        loadAll();
+      } catch (err) { alert(err.message); }
+    }
+
+    async function loadAll() {
+      try {
+        const [meRes, ordRes, chatRes] = await Promise.all([
+          apiFetch('/auth/me'),
+          apiFetch('/orders?mine=1').catch(() => ({ items: [] })),
+          apiFetch('/chat/threads').catch(() => ({ items: [] })),
+        ]);
+        const u = meRes.user;
+        const orders = (ordRes.items || []).slice().reverse();
+        const threads = chatRes.items || [];
+        const isSeller = u.role === 'seller' && u.seller && u.seller.status === 'approved';
+        let sellerStats = null;
+        let sellerProds = [];
+        if (isSeller) {
+          const [stR, spR] = await Promise.all([
+            apiFetch('/seller/stats').catch(() => ({ stats: {} })),
+            apiFetch('/seller/products').catch(() => ({ items: [] })),
+          ]);
+          sellerStats = stR.stats || {};
+          sellerProds = spR.items || [];
+        }
+
+        const init = String(u.name || 'U').trim().charAt(0).toUpperCase();
+        const freeLim = (sellerStats && sellerStats.freeLimit) || 4;
+        const allowedLim = (sellerStats && sellerStats.allowedSlots) || freeLim;
+        const pct = Math.min(100, Math.round((sellerProds.length / Math.max(1, allowedLim)) * 100));
+
+        document.getElementById('dash-root').innerHTML = `
+          <div class="hero">
+            <div class="user-box">
+              ${u.avatar ? `<img src="${esc(u.avatar)}" class="user-av" alt="">` : `<div class="user-init">${esc(init)}</div>`}
+              <div>
+                <div style="font-size:20px;font-weight:900;">مرحباً، ${esc(u.name)}</div>
+                <div style="font-size:13px;color:var(--muted);">${esc(u.email)}</div>
+                <span class="pill">${isSeller ? 'بائع معتمد' : (u.role === 'admin' ? 'إدارة المنصة' : 'حساب مشتري')}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="chat.html" class="btn btn-green">فتح بوابة المحادثات (${threads.length})</a>
+              <a href="index.html#/shop" class="btn btn-primary">تصفح المتجر</a>
+            </div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi"><span>الرصيد المتاح</span><strong>${Number(u.walletAvailable || 0).toLocaleString()} د.ج</strong></div>
+            <div class="kpi"><span>رصيد الضمان (Escrow)</span><strong>${Number(u.walletEscrow || 0).toLocaleString()} د.ج</strong></div>
+            <div class="kpi"><span>طلباتي</span><strong>${orders.length}</strong></div>
+            ${isSeller ? `<div class="kpi"><span>خانات المنتجات</span><strong>${sellerProds.length} / ${allowedLim}</strong></div>` : ''}
+          </div>
+
+          <div class="grid-2">
+            <section class="card">
+              <div class="card-head">
+                <h2>طلباتي الأخيرة</h2>
+                <a href="index.html#/account" class="btn" style="padding:4px 10px;font-size:12px;">إدارة الطلبات</a>
+              </div>
+              ${orders.length ? orders.slice(0, 8).map(o => `
+                <div class="row-item">
+                  <div><strong>#${esc(o.id)}</strong> <span style="color:var(--muted);font-size:12px;">${esc((o.createdAt||'').slice(0,10))}</span></div>
+                  <div><strong>${Number(o.total || 0).toLocaleString()} د.ج</strong> <span class="pill">${esc(o.status)}</span></div>
+                </div>
+              `).join('') : '<div style="color:var(--muted);font-size:13px;">لا توجد طلبات حتى الآن</div>'}
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h2>المحادثات المباشرة</h2>
+                <a href="chat.html" class="btn btn-green" style="padding:4px 10px;font-size:12px;">صفحة الدردشة</a>
+              </div>
+              ${threads.length ? threads.slice(0, 6).map(t => `
+                <div class="row-item">
+                  <div>
+                    <strong>${esc(t.peerName)}</strong>
+                    <div style="font-size:12px;color:var(--muted);">${esc((t.lastMessage || '').slice(0, 50))}</div>
+                  </div>
+                  <a href="chat.html?peerId=${encodeURIComponent(t.peerId)}&peerName=${encodeURIComponent(t.peerName)}" class="btn" style="padding:4px 10px;font-size:12px;">رد</a>
+                </div>
+              `).join('') : '<div style="color:var(--muted);font-size:13px;">لا توجد محادثات بعد</div>'}
+            </section>
+          </div>
+
+          ${isSeller ? `
+          <section class="card">
+            <div class="card-head">
+              <h2>منتجاتي للبيع (${sellerProds.length} / ${allowedLim} — 4 مجاناً)</h2>
+              <a href="index.html#/account" class="btn btn-primary" style="padding:5px 12px;font-size:12px;">إدارة وإضافة منتجات</a>
+            </div>
+            <div class="quota-bar"><div class="quota-fill" style="width:${pct}%"></div></div>
+            ${sellerProds.length ? sellerProds.map(p => `
+              <div class="row-item">
+                <div><strong>${esc(p.nameAr)}</strong></div>
+                <div>${Number(p.price || 0).toLocaleString()} د.ج · <span class="pill">${Number(p.stock) || 0} متوفر</span></div>
+              </div>
+            `).join('') : '<div style="color:var(--muted);font-size:13px;">لم تقم بإضافة أي منتجات بعد</div>'}
+          </section>` : ''}
+
+          <section class="card">
+            <div class="card-head"><h2>الملف الشخصي وصورة البروفايل</h2></div>
+            <form onsubmit="saveProfile(event)">
+              <div class="form-row">
+                <div><label>الاسم الكامل</label><input id="pf-name" required value="${esc(u.name)}"></div>
+                <div><label>رقم الهاتف</label><input id="pf-phone" value="${esc(u.phone || '')}"></div>
+              </div>
+              <div class="form-row">
+                <div><label>رفع صورة بروفايل</label><input type="file" accept="image/jpeg,image/png,image/webp" onchange="onAvatarPick(this)"></div>
+                <div><label>أو رابط الصورة (URL)</label><input id="pf-av-url" placeholder="https://..." value="${u.avatar && !/^data:/.test(u.avatar) ? esc(u.avatar) : ''}"></div>
+              </div>
+              <img id="pf-av-prev" src="${u.avatar ? esc(u.avatar) : ''}" style="${u.avatar ? '' : 'display:none;'}width:54px;height:54px;border-radius:50%;object-fit:cover;margin-bottom:10px;border:2px solid var(--primary);">
+              <div><button type="submit" class="btn btn-primary">حفظ التغييرات</button></div>
+            </form>
+          </section>
+        `;
+      } catch (e) {
+        document.getElementById('dash-root').innerHTML = '<div class="card">تعذر تحميل البيانات</div>';
+      }
+    }
+    loadAll();
+  </script>
+</body>
+</html>
