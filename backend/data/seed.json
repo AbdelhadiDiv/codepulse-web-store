@@ -1,0 +1,468 @@
+{
+  "settings": {
+    "storeName": {
+      "ar": "ديجي كود",
+      "fr": "DigiCode",
+      "en": "DigiCode"
+    },
+    "email": "support@yourstore.com",
+    "phone": "+213 XXX XX XX XX",
+    "whatsapp": "213XXXXXXXXX",
+    "facebook": "",
+    "instagram": "",
+    "tiktok": "",
+    "flexyNumber": "",
+    "flexyFeePercent": 12.5,
+    "baridimobNumber": "",
+    "chargilySecretKey": "",
+    "chargilyMode": "test",
+    "popularTags": [
+      "Netflix",
+      "Canva",
+      "Spotify",
+      "PUBG Mobile",
+      "Free Fire"
+    ]
+  },
+  "categories": [
+    {
+      "id": "subs",
+      "ar": "اشتراكات",
+      "fr": "Abonnements",
+      "en": "Subscriptions",
+      "icon": "play"
+    },
+    {
+      "id": "iptv",
+      "ar": "IPTV",
+      "fr": "IPTV",
+      "en": "IPTV",
+      "icon": "tv"
+    },
+    {
+      "id": "games",
+      "ar": "بطاقات ألعاب",
+      "fr": "Cartes jeux",
+      "en": "Game Cards",
+      "icon": "gamepad"
+    },
+    {
+      "id": "gifts",
+      "ar": "بطاقات هدايا",
+      "fr": "Cartes cadeaux",
+      "en": "Gift Cards",
+      "icon": "gift"
+    },
+    {
+      "id": "software",
+      "ar": "مفاتيح برامج",
+      "fr": "Clés logiciels",
+      "en": "Software Keys",
+      "icon": "key"
+    },
+    {
+      "id": "music",
+      "ar": "موسيقى وسوشيال",
+      "fr": "Musique & Social",
+      "en": "Music & Social",
+      "icon": "music"
+    },
+    {
+      "id": "wholesale",
+      "ar": "عروض بالجملة",
+      "fr": "Offres en gros",
+      "en": "Wholesale",
+      "icon": "percent"
+    },
+    {
+      "id": "ebooks",
+      "ar": "قصص إلكترونية ومصورة",
+      "fr": "E-books et BD numériques",
+      "en": "E-books & Comics",
+      "icon": "book"
+    }
+  ],
+  "products": [
+    {
+      "id": "p1",
+      "cat": "subs",
+      "nameAr": "اشتراك Netflix شهري",
+      "nameFr": "Abonnement Netflix mensuel",
+      "nameEn": "Netflix Monthly Subscription",
+      "price": 1800,
+      "oldPrice": 2200,
+      "rating": 4.8,
+      "reviews": 132,
+      "stock": 24,
+      "img": "https://placehold.co/500x500/0E5C56/ffffff?text=Netflix",
+      "best": true,
+      "offer": true,
+      "descAr": "اشتراك شهري في منصة Netflix بجودة عالية، يعمل على جميع الأجهزة.",
+      "descFr": "Abonnement mensuel Netflix HD, compatible tous appareils.",
+      "descEn": "Monthly Netflix subscription in HD, works on all devices.",
+      "variants": [
+        "شهر واحد",
+        "3 أشهر",
+        "6 أشهر"
+      ]
+    },
+    {
+      "id": "p2",
+      "cat": "iptv",
+      "nameAr": "اشتراك IPTV شهري",
+      "nameFr": "Abonnement IPTV mensuel",
+      "nameEn": "IPTV Monthly Subscription",
+      "price": 1200,
+      "oldPrice": null,
+      "rating": 4.6,
+      "reviews": 98,
+      "stock": 40,
+      "img": "https://placehold.co/500x500/12211E/ffffff?text=IPTV",
+      "best": true,
+      "offer": false,
+      "descAr": "أكثر من 10000 قناة عالمية وعربية بجودة HD وFHD.",
+      "descFr": "Plus de 10 000 chaînes internationales et arabes en HD/FHD.",
+      "descEn": "Over 10,000 international and Arabic channels in HD/FHD.",
+      "variants": [
+        "شهر واحد",
+        "3 أشهر",
+        "12 شهر"
+      ]
+    },
+    {
+      "id": "p3",
+      "cat": "games",
+      "nameAr": "بطاقة PUBG Mobile UC",
+      "nameFr": "Carte PUBG Mobile UC",
+      "nameEn": "PUBG Mobile UC Card",
+      "price": 900,
+      "oldPrice": 1100,
+      "rating": 4.7,
+      "reviews": 210,
+      "stock": 60,
+      "img": "https://placehold.co/500x500/D98E2B/ffffff?text=PUBG+UC",
+      "best": true,
+      "offer": true,
+      "descAr": "شحن مباشر لرصيد UC في لعبة PUBG Mobile.",
+      "descFr": "Recharge directe de crédit UC pour PUBG Mobile.",
+      "descEn": "Direct top-up of UC credit for PUBG Mobile.",
+      "variants": [
+        "60 UC",
+        "325 UC",
+        "660 UC"
+      ]
+    },
+    {
+      "id": "p4",
+      "cat": "gifts",
+      "nameAr": "بطاقة Google Play",
+      "nameFr": "Carte Google Play",
+      "nameEn": "Google Play Gift Card",
+      "price": 2500,
+      "oldPrice": null,
+      "rating": 4.9,
+      "reviews": 76,
+      "stock": 15,
+      "img": "https://placehold.co/500x500/0E5C56/ffffff?text=Google+Play",
+      "best": false,
+      "offer": false,
+      "descAr": "بطاقة هدايا Google Play قابلة للاستخدام على متجر Play بجميع فئاته.",
+      "descFr": "Carte cadeau Google Play utilisable sur toutes les catégories du Play Store.",
+      "descEn": "Google Play gift card usable across all Play Store categories.",
+      "variants": [
+        "500 دج",
+        "1000 دج",
+        "2500 دج"
+      ]
+    },
+    {
+      "id": "p5",
+      "cat": "software",
+      "nameAr": "مفتاح Microsoft Office 2021",
+      "nameFr": "Clé Microsoft Office 2021",
+      "nameEn": "Microsoft Office 2021 Key",
+      "price": 3200,
+      "oldPrice": 4000,
+      "rating": 4.5,
+      "reviews": 54,
+      "stock": 12,
+      "img": "https://placehold.co/500x500/12211E/ffffff?text=Office+2021",
+      "best": false,
+      "offer": true,
+      "descAr": "مفتاح تفعيل أصلي لبرنامج Microsoft Office 2021 مدى الحياة.",
+      "descFr": "Clé d'activation originale Office 2021, licence à vie.",
+      "descEn": "Genuine lifetime activation key for Microsoft Office 2021.",
+      "variants": [
+        "نسخة عادية",
+        "نسخة Pro"
+      ]
+    },
+    {
+      "id": "p6",
+      "cat": "music",
+      "nameAr": "اشتراك Spotify Premium",
+      "nameFr": "Abonnement Spotify Premium",
+      "nameEn": "Spotify Premium Subscription",
+      "price": 1000,
+      "oldPrice": null,
+      "rating": 4.8,
+      "reviews": 143,
+      "stock": 35,
+      "img": "https://placehold.co/500x500/D98E2B/ffffff?text=Spotify",
+      "best": true,
+      "offer": false,
+      "descAr": "استمتع بالموسيقى بدون إعلانات مع جودة صوت عالية.",
+      "descFr": "Profitez de la musique sans publicité en haute qualité.",
+      "descEn": "Enjoy ad-free music streaming in high quality.",
+      "variants": [
+        "شهر واحد",
+        "3 أشهر"
+      ]
+    },
+    {
+      "id": "p7",
+      "cat": "games",
+      "nameAr": "بطاقة Free Fire Diamonds",
+      "nameFr": "Carte Free Fire Diamonds",
+      "nameEn": "Free Fire Diamonds Card",
+      "price": 700,
+      "oldPrice": 850,
+      "rating": 4.6,
+      "reviews": 189,
+      "stock": 50,
+      "img": "https://placehold.co/500x500/0E5C56/ffffff?text=Free+Fire",
+      "best": true,
+      "offer": true,
+      "descAr": "شحن مباشر لعملة الألماس في لعبة Free Fire.",
+      "descFr": "Recharge directe de diamants pour Free Fire.",
+      "descEn": "Direct top-up of diamonds for Free Fire.",
+      "variants": [
+        "100 جوهرة",
+        "310 جوهرة",
+        "520 جوهرة"
+      ]
+    },
+    {
+      "id": "p8",
+      "cat": "wholesale",
+      "nameAr": "باقة اشتراكات بالجملة",
+      "nameFr": "Pack abonnements en gros",
+      "nameEn": "Wholesale Subscription Bundle",
+      "price": 15000,
+      "oldPrice": 18000,
+      "rating": 4.4,
+      "reviews": 22,
+      "stock": 8,
+      "img": "https://placehold.co/500x500/12211E/ffffff?text=Wholesale",
+      "best": false,
+      "offer": true,
+      "descAr": "باقة مخصصة للموزعين تحتوي على عدة اشتراكات رقمية بأسعار مخفضة.",
+      "descFr": "Pack dédié aux revendeurs avec plusieurs abonnements à prix réduit.",
+      "descEn": "A bundle for resellers with multiple subscriptions at discounted rates.",
+      "variants": [
+        "10 اشتراكات",
+        "20 اشتراك",
+        "50 اشتراك"
+      ]
+    },
+    {
+      "id": "p9",
+      "cat": "ebooks",
+      "nameAr": "باقة روايات إلكترونية عربية",
+      "nameFr": "Pack de romans numériques arabes",
+      "nameEn": "Arabic Digital Novels Bundle",
+      "price": 800,
+      "oldPrice": 1000,
+      "rating": 4.5,
+      "reviews": 41,
+      "stock": 100,
+      "img": "https://placehold.co/500x500/0E5C56/ffffff?text=E-Books",
+      "best": false,
+      "offer": true,
+      "descAr": "مجموعة روايات إلكترونية بصيغة PDF/EPUB لأشهر الكُتّاب، تصلك فوراً بعد الشراء.",
+      "descFr": "Une sélection de romans numériques (PDF/EPUB) des auteurs les plus populaires, livrée instantanément.",
+      "descEn": "A curated set of digital novels (PDF/EPUB) from popular authors, delivered instantly after purchase.",
+      "variants": [
+        "5 روايات",
+        "10 روايات",
+        "20 رواية"
+      ]
+    },
+    {
+      "id": "p10",
+      "cat": "ebooks",
+      "nameAr": "سلسلة قصص مصورة رقمية",
+      "nameFr": "Série de bandes dessinées numériques",
+      "nameEn": "Digital Comics Series",
+      "price": 600,
+      "oldPrice": null,
+      "rating": 4.7,
+      "reviews": 65,
+      "stock": 80,
+      "img": "https://placehold.co/500x500/D98E2B/ffffff?text=Comics",
+      "best": true,
+      "offer": false,
+      "descAr": "سلسلة قصص مصورة رقمية عالية الجودة بصيغة PDF، مناسبة لجميع الأعمار.",
+      "descFr": "Série de bandes dessinées numériques haute qualité au format PDF, adaptée à tous les âges.",
+      "descEn": "A high-quality digital comics series in PDF format, suitable for all ages.",
+      "variants": [
+        "الجزء الأول",
+        "المجموعة الكاملة"
+      ]
+    }
+  ],
+  "paymentMethods": [
+    {
+      "id": "baridimob",
+      "name": "BaridiMob",
+      "active": false
+    },
+    {
+      "id": "ccp",
+      "name": "CCP",
+      "active": false
+    },
+    {
+      "id": "bank",
+      "name": "تحويل بنكي",
+      "active": false
+    },
+    {
+      "id": "flexy",
+      "name": "Flexy",
+      "active": false
+    },
+    {
+      "id": "chargily",
+      "name": "Chargily (CIB / Edahabia)",
+      "active": false
+    }
+  ],
+  "reviews": [
+    {
+      "id": "r1",
+      "name": {
+        "ar": "ياسين ب.",
+        "fr": "Yacine B.",
+        "en": "Yacine B."
+      },
+      "stars": 5,
+      "text": {
+        "ar": "توصيل سريع جداً وسعر ممتاز، تعاملت معهم أكثر من مرة.",
+        "fr": "Livraison très rapide et prix excellent, plusieurs achats déjà.",
+        "en": "Very fast delivery and great price, bought multiple times."
+      },
+      "approved": true
+    },
+    {
+      "id": "r2",
+      "name": {
+        "ar": "سارة ك.",
+        "fr": "Sara K.",
+        "en": "Sara K."
+      },
+      "stars": 5,
+      "text": {
+        "ar": "الدعم عبر واتساب رائع، جاوبوني بسرعة وحلوا مشكلتي.",
+        "fr": "Le support WhatsApp est top, réponse rapide et problème résolu.",
+        "en": "WhatsApp support was great, quick reply and my issue was solved."
+      },
+      "approved": true
+    },
+    {
+      "id": "r3",
+      "name": {
+        "ar": "عبد الرحمان ح.",
+        "fr": "Abderrahmane H.",
+        "en": "Abderrahmane H."
+      },
+      "stars": 4,
+      "text": {
+        "ar": "أسعار جيدة مقارنة بالسوق، وطلبي وصلني في نفس اليوم.",
+        "fr": "Bons prix comparés au marché, commande reçue le jour même.",
+        "en": "Good prices compared to the market, order arrived same day."
+      },
+      "approved": true
+    }
+  ],
+  "faq": [
+    {
+      "id": "f1",
+      "q": {
+        "ar": "كيف أستلم المنتج؟",
+        "fr": "Comment reçois-je le produit ?",
+        "en": "How do I receive the product?"
+      },
+      "a": {
+        "ar": "بعد تأكيد الدفع، يصلك الكود أو بيانات الاشتراك مباشرة عبر البريد الإلكتروني أو واتساب.",
+        "fr": "Après confirmation du paiement, vous recevez le code par email ou WhatsApp.",
+        "en": "After payment confirmation, you'll get the code via email or WhatsApp."
+      }
+    },
+    {
+      "id": "f2",
+      "q": {
+        "ar": "كم يستغرق وصول الطلب؟",
+        "fr": "Quel est le délai de livraison ?",
+        "en": "How long does delivery take?"
+      },
+      "a": {
+        "ar": "في الغالب يتم التسليم خلال دقائق، وقد يستغرق حتى 24 ساعة في أوقات الذروة.",
+        "fr": "Généralement quelques minutes, jusqu'à 24h aux heures de forte demande.",
+        "en": "Usually within minutes, up to 24 hours during peak times."
+      }
+    },
+    {
+      "id": "f3",
+      "q": {
+        "ar": "ما طرق الدفع المتاحة؟",
+        "fr": "Quels moyens de paiement acceptez-vous ?",
+        "en": "What payment methods are available?"
+      },
+      "a": {
+        "ar": "BaridiMob، CCP، تحويل بنكي، وطرق أخرى يتم إضافتها لاحقاً من لوحة الإدارة.",
+        "fr": "BaridiMob, CCP, virement bancaire, et d'autres options ajoutées via l'administration.",
+        "en": "BaridiMob, CCP, bank transfer, and more added via the admin panel."
+      }
+    },
+    {
+      "id": "f4",
+      "q": {
+        "ar": "كيف أتواصل مع الدعم؟",
+        "fr": "Comment contacter le support ?",
+        "en": "How do I contact support?"
+      },
+      "a": {
+        "ar": "يمكنك التواصل معنا مباشرة عبر واتساب أو البريد الإلكتروني الظاهر في أسفل الصفحة.",
+        "fr": "Contactez-nous via WhatsApp ou l'email indiqué en bas de page.",
+        "en": "Reach us directly via WhatsApp or the email shown at the bottom of the page."
+      }
+    },
+    {
+      "id": "f5",
+      "q": {
+        "ar": "ماذا أفعل إذا واجهت مشكلة؟",
+        "fr": "Que faire en cas de problème ?",
+        "en": "What if I face an issue?"
+      },
+      "a": {
+        "ar": "تواصل معنا فوراً عبر واتساب مع رقم طلبك وسنقوم بحل المشكلة بأسرع وقت.",
+        "fr": "Contactez-nous immédiatement sur WhatsApp avec votre numéro de commande.",
+        "en": "Contact us immediately on WhatsApp with your order number and we'll resolve it quickly."
+      }
+    }
+  ],
+  "users": [
+    {
+      "id": "u1",
+      "name": "Admin",
+      "email": "admin@digicode.dz",
+      "password": "",
+      "role": "admin",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "orders": [],
+  "jobs": [],
+  "jobApplications": []
+}

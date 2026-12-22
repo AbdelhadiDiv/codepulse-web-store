@@ -1,0 +1,15 @@
+{
+  "name": "digicode-dz-backend",
+  "version": "1.0.0",
+  "description": "Dependency-free Node.js REST API backend for the DigiCode DZ digital products storefront.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
