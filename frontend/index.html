@@ -7858,13 +7858,21 @@ function render(){
   else if(segs[0]==='legal'){ html = pageLegal(segs[1]); }
   else { html = pageHome(); }
 
+  const isSameRoute = (hash === _lastRenderedHash);
+  const prevScrollY = isSameRoute ? window.scrollY : 0;
+  _lastRenderedHash = hash;
   const isDashRoute = (segs[0]==='account' || segs[0]==='seller-dashboard') && !!state.user;
   document.body.classList.toggle('cp-dashboard-mode', isDashRoute);
   app.innerHTML = html;
   document.title = title;
   highlightActiveNav();
-  window.scrollTo({top:0,behavior:'instant' in window ? 'instant':'auto'});
+  if(!isSameRoute){
+    window.scrollTo({top:0,behavior:'instant' in window ? 'instant':'auto'});
+  }else{
+    window.scrollTo({top:prevScrollY,behavior:'instant' in window ? 'instant':'auto'});
+  }
 }
+let _lastRenderedHash = null;
 window.addEventListener('hashchange', render);
 function submitHeaderSearch(){
   const textEl = document.getElementById('desktop-search');
