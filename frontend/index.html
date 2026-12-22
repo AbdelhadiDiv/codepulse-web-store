@@ -4906,18 +4906,16 @@ function renderHomeShowcaseSections(allProducts, cats){
         <a href="#/shop?cat=all" class="cp-discover-pill light">${L3('عرض الكل','Tout voir','Discover All')} ›</a>
       </div>
       <div class="cp-top-grid">
-        ${expCards.map((p, idx) => `
+        ${expCards.map((p) => `
           <a href="#/product/${p.id}" class="cp-top-card">
             <div class="cp-top-thumb">
-              <span class="cp-top-rank">#${idx+1}</span>
               <img src="${esc(p.img)}" alt="${esc(pname(p))}">
             </div>
             <div class="cp-top-body">
               <h4 class="cp-top-title">${esc(pname(p))}</h4>
-              <div class="cp-top-stock">${Number(p.stock)||0} ${L3('متوفر','en stock','In stock')}</div>
               <div class="cp-top-foot">
-                <span class="cp-top-price">${fmtPrice(p.price)}</span>
-                <span class="cp-top-btn">${L3('اشترِ الآن','Acheter','Buy')}</span>
+                <span class="cp-top-price">${fmtPrice(p.price)}${p.oldPrice ? ` <del>${fmtPrice(p.oldPrice)}</del>` : ''}</span>
+                <span class="cp-top-btn">${L3('شراء','Acheter','Buy')}</span>
               </div>
             </div>
           </a>
@@ -14181,24 +14179,23 @@ header.site-header .header-search{overflow:visible!important;}
 .cp-hot-more{display:block;text-align:center;padding:10px 14px;border-radius:9px;background:#111827;color:#fff;text-decoration:none;font-size:14px;font-weight:900;transition:background .15s;}
 .cp-hot-more:hover{background:#e50914;}
 
-.cp-exp-section{padding:44px 0;background:radial-gradient(circle at 80% 10%,rgba(229,9,20,.16),transparent 45%),#0d0e12;color:#fff;}
-.cp-exp-section .cp-band-head h2{margin:0;font-size:26px!important;font-weight:900!important;color:#fff!important;}
+.cp-exp-section{padding:44px 0;background:#111318;color:#fff;}
+.cp-exp-section .cp-band-head h2{margin:0;font-size:24px!important;font-weight:900!important;color:#fff!important;}
 .cp-top-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;}
 @media (max-width:1024px){.cp-top-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media (max-width:600px){.cp-top-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}}
-.cp-top-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#fff;transition:transform .18s,border-color .18s,background .18s;}
-.cp-top-card:hover{transform:translateY(-4px);border-color:#e50914;background:rgba(255,255,255,.07);}
-.cp-top-thumb{position:relative;aspect-ratio:4/3;border-radius:11px;overflow:hidden;background:#161922;}
-.cp-top-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s;}
-.cp-top-card:hover .cp-top-thumb img{transform:scale(1.05);}
-.cp-top-rank{position:absolute;top:8px;inset-inline-start:8px;background:rgba(13,14,18,.82);color:#ffb547;font-size:12px;font-weight:900;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,181,71,.35);z-index:1;}
-.cp-top-body{display:flex;flex-direction:column;gap:6px;flex:1;justify-content:space-between;padding:2px 4px 4px;}
-.cp-top-title{margin:0!important;font-size:14.5px!important;font-weight:900!important;color:#fff!important;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.cp-top-stock{font-size:12px;font-weight:700;color:#10b981;}
-.cp-top-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);}
-.cp-top-price{font-size:16px;font-weight:900;color:#fff;}
-.cp-top-btn{background:#e50914;color:#fff;font-size:12px;font-weight:900;padding:5px 11px;border-radius:8px;white-space:nowrap;}
-.cp-top-card:hover .cp-top-btn{background:#ff1a26;}
+.cp-top-card{background:#181b22;border:1px solid #262a35;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:#fff;transition:transform .16s ease,border-color .16s ease;}
+.cp-top-card:hover{transform:translateY(-3px);border-color:#e50914;}
+.cp-top-thumb{position:relative;aspect-ratio:4/3;overflow:hidden;background:#0e1015;}
+.cp-top-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s ease;}
+.cp-top-card:hover .cp-top-thumb img{transform:scale(1.04);}
+.cp-top-body{display:flex;flex-direction:column;gap:10px;flex:1;justify-content:space-between;padding:12px 13px 14px;}
+.cp-top-title{margin:0!important;font-size:14.5px!important;font-weight:800!important;color:#f9fafb!important;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cp-top-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.cp-top-price{font-size:16px;font-weight:900;color:#ffffff;display:flex;align-items:baseline;gap:6px;}
+.cp-top-price del{font-size:12px;font-weight:600;color:#6b7280;}
+.cp-top-btn{background:#232732;color:#f3f4f6;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:8px;white-space:nowrap;transition:background .15s,color .15s;}
+.cp-top-card:hover .cp-top-btn{background:#e50914;color:#fff;}
 .cp-band-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;}
 .cp-band-head.dark h2{margin:0;font-size:26px!important;font-weight:900!important;color:var(--text)!important;}
 .cp-discover-pill{display:inline-flex;align-items:center;gap:4px;padding:7px 16px;border-radius:999px;border:1.5px solid var(--border);font-size:13.5px;font-weight:800;text-decoration:none;color:var(--text);}
