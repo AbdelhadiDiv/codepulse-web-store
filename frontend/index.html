@@ -14272,10 +14272,15 @@ header.site-header .header-search{overflow:visible!important;}
 .cp-flip-overlay{background:rgba(15,23,42,.58);backdrop-filter:blur(3px);transition:opacity 200ms ease;}
 .cp-flip-modal{overflow:hidden;position:relative;margin:auto;width:100%;max-width:500px;height:min(86vh,620px);background:#fff;border-radius:20px;box-shadow:0 32px 70px rgba(0,0,0,.35);}
 .cp-flip-scroll{height:100%;overflow-y:auto;position:relative;z-index:1;}
-.cp-flip-close{position:absolute;top:14px;inset-inline-end:14px;z-index:4;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:#111827;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.15);}
-.cp-flip-mhead{position:relative;display:flex;padding:24px;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:270px;z-index:1;}
-.cp-flip-mcontent{padding:22px 24px 26px;color:#374151;font-size:15px;font-weight:600;line-height:1.65;}
-.cp-flip-mactions{margin-top:18px;display:flex;gap:10px;}
+.cp-flip-close{position:absolute;top:16px;inset-inline-end:16px;z-index:4;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.94);color:#111827;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:transform .15s,background .15s;}
+.cp-flip-close:hover{transform:scale(1.08);background:#fff;}
+.cp-flip-mhead{position:relative;display:flex;padding:34px 24px 22px;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;gap:8px;min-height:275px;z-index:1;}
+.cp-flip-mhead .cp-flip-title{font-size:24px!important;margin:6px 0 2px!important;}
+.cp-flip-mhead .cp-flip-meta{font-size:15.5px;font-weight:800;color:#111827;}
+.cp-flip-mcontent{padding:28px 28px 34px;color:#374151;font-size:16px;font-weight:600;line-height:1.85;text-align:center;display:flex;flex-direction:column;align-items:center;gap:24px;}
+.cp-flip-mcontent p{margin:0 auto;max-width:390px;}
+.cp-flip-mactions{width:100%;display:flex;justify-content:center;gap:12px;}
+.cp-flip-mactions .btn{padding:13px 32px!important;font-size:15.5px!important;font-weight:900!important;border-radius:12px!important;min-width:220px;}
 [data-modal-state="closed"] .cp-flip-modal-wrap,[data-modal-state="closed"] .cp-flip-overlay{pointer-events:none;opacity:0;}
 [data-modal-state="closed"] .cp-flip-modal{opacity:0;}
 [data-modal-state="opening"] .cp-flip-mhead,[data-modal-state="opening"] .cp-flip-mcontent,[data-modal-state="opening"] .cp-flip-close,
