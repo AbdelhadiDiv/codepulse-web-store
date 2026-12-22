@@ -4846,8 +4846,8 @@ function renderHomeShowcaseSections(allProducts, cats){
   ];
 
   const expCards = fillUnique(allProducts.filter(p => p.offer), allProducts).slice(0, 5);
-  const giftStrip = fillUnique(allProducts.filter(p => ['giftcards','games','cards'].includes(p.cat)), allProducts).slice(0, 4);
-  const serviceStrip = fillUnique(allProducts.filter(p => ['subscriptions','software','iptv','music'].includes(p.cat)), allProducts).slice(0, 4);
+  const flipGames = fillUnique(allProducts.filter(p => ['giftcards','games','cards'].includes(p.cat)), allProducts).slice(0, 6);
+  const flipSubs = fillUnique(allProducts.filter(p => ['subscriptions','software','iptv','music'].includes(p.cat)), allProducts).slice(0, 6);
   const starSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
   const revs = (state.reviews && state.reviews.length ? state.reviews : [
     { name:{ar:'أحمد ب.',fr:'Ahmed B.',en:'Ahmed B.'}, stars:5, text:{ar:'تم استلام الاشتراك وتفعيله في أقل من دقيقة، خدمة ممتازة وموثوقة.',fr:'Abonnement reçu et activé en moins d\'une minute.',en:'Subscription delivered and activated in under a minute.'} },
@@ -4926,38 +4926,65 @@ function renderHomeShowcaseSections(allProducts, cats){
     </div>
   </section>` : ''}
 
-  <section class="cp-fold-showcase">
+  <section class="cp-flip-section" id="cp-flip-page" data-modal-state="closed">
     <div class="container">
       <div class="cp-band-head dark">
         <h2>${L3('بطاقات الألعاب والهدايا الرائجة','Cartes & Jeux Populaires','Trending Cards & Games')}</h2>
         <a href="#/shop?cat=games" class="cp-discover-pill">${L3('عرض الكل','Tout voir','Discover All')} ›</a>
       </div>
-      <div class="cp-fold-wrapper" data-fold-carousel>
-        ${giftStrip.map((p, idx) => `
-          <div class="cp-fold-item ${idx===0?'unfolded front':'folded '+(idx%2===0?'right':'left')}">
-            <h3>${esc(pname(p))}</h3>
-            <hr>
-            <p class="cp-fold-caption">${fmtPrice(p.price)} · ${Number(p.stock)||0} ${L3('متوفر','en stock','In stock')}</p>
-            <button type="button" onclick="event.stopPropagation();location.hash='#/product/${p.id}';">${L3('اشترِ الآن','Découvrir','Discover')}</button>
-            <img src="${esc(p.img)}" alt="${esc(pname(p))}">
-          </div>
-        `).join('')}
+      <div class="cp-flip-track" data-flip-slider>
+        ${flipGames.map(p => {
+          const catObj = (cats||[]).find(c => c.id === p.cat);
+          const cLabel = catObj ? catName(catObj) : L3('بطاقات','Cartes','Cards');
+          const desc = (p.desc && (p.desc[state.lang] || p.desc.ar || p.desc.en)) || L3('تسليم رقمي فوري مع ضمان المتجر الكامل.','Livraison numérique instantanée.','Instant digital delivery with full store warranty.');
+          return `<article class="cp-flip-card" data-pid="${esc(p.id)}" data-img="${esc(p.img)}" data-cat="${esc(cLabel)}" data-title="${esc(pname(p))}" data-price="${esc(fmtPrice(p.price))}" data-stock="${Number(p.stock)||0}" data-desc="${esc(desc)}">
+            <div class="cp-flip-bg"><img src="${esc(p.img)}" alt="${esc(pname(p))}"></div>
+            <span class="cp-flip-cat">${esc(cLabel)}</span>
+            <h3 class="cp-flip-title">${esc(pname(p))}</h3>
+            <div class="cp-flip-meta">${fmtPrice(p.price)} · ${Number(p.stock)||0} ${L3('متوفر','en stock','In stock')}</div>
+          </article>`;
+        }).join('')}
       </div>
 
-      <div class="cp-band-head dark" style="margin-top:46px;">
+      <div class="cp-band-head dark" style="margin-top:44px;">
         <h2>${L3('الاشتراكات والخدمات الرقمية','Abonnements & Services','Trending Subscriptions & Digital')}</h2>
         <a href="#/shop?cat=subscriptions" class="cp-discover-pill">${L3('عرض الكل','Tout voir','Discover All')} ›</a>
       </div>
-      <div class="cp-fold-wrapper" data-fold-carousel>
-        ${serviceStrip.map((p, idx) => `
-          <div class="cp-fold-item ${idx===0?'unfolded front':'folded '+(idx%2===0?'right':'left')}">
-            <h3>${esc(pname(p))}</h3>
-            <hr>
-            <p class="cp-fold-caption">${fmtPrice(p.price)} · ${Number(p.stock)||0} ${L3('متوفر','en stock','In stock')}</p>
-            <button type="button" onclick="event.stopPropagation();location.hash='#/product/${p.id}';">${L3('اشترِ الآن','Découvrir','Discover')}</button>
-            <img src="${esc(p.img)}" alt="${esc(pname(p))}">
+      <div class="cp-flip-track" data-flip-slider>
+        ${flipSubs.map(p => {
+          const catObj = (cats||[]).find(c => c.id === p.cat);
+          const cLabel = catObj ? catName(catObj) : L3('اشتراكات','Abonnements','Subscriptions');
+          const desc = (p.desc && (p.desc[state.lang] || p.desc.ar || p.desc.en)) || L3('تفعيل فوري وآمن على حسابك مع دعم فني متواصل.','Activation instantanée et sécurisée.','Fast, secure activation with continuous support.');
+          return `<article class="cp-flip-card" data-pid="${esc(p.id)}" data-img="${esc(p.img)}" data-cat="${esc(cLabel)}" data-title="${esc(pname(p))}" data-price="${esc(fmtPrice(p.price))}" data-stock="${Number(p.stock)||0}" data-desc="${esc(desc)}">
+            <div class="cp-flip-bg"><img src="${esc(p.img)}" alt="${esc(pname(p))}"></div>
+            <span class="cp-flip-cat">${esc(cLabel)}</span>
+            <h3 class="cp-flip-title">${esc(pname(p))}</h3>
+            <div class="cp-flip-meta">${fmtPrice(p.price)} · ${Number(p.stock)||0} ${L3('متوفر','en stock','In stock')}</div>
+          </article>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="cp-flip-overlay" id="cp-flip-overlay"></div>
+    <div class="cp-flip-modal-wrap" id="cp-flip-modal-wrap">
+      <div class="cp-flip-modal" id="cp-flip-modal">
+        <button class="cp-flip-close" id="cp-flip-close" type="button" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M31.7 25.7L22 16l9.7-9.7a1 1 0 0 0 0-1.4L27.1.3a1 1 0 0 0-1.4 0L16 10 6.3.3a1 1 0 0 0-1.4 0L.3 4.9a1 1 0 0 0 0 1.4L10 16 .3 25.7a1 1 0 0 0 0 1.4l4.6 4.6a1 1 0 0 0 1.4 0L16 22l9.7 9.7a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4z"/></svg>
+        </button>
+        <div class="cp-flip-scroll">
+          <header class="cp-flip-mhead">
+            <div class="cp-flip-bg"><img id="cp-fm-img" src="" alt=""></div>
+            <span class="cp-flip-cat" id="cp-fm-cat"></span>
+            <h2 class="cp-flip-title" id="cp-fm-title"></h2>
+            <div class="cp-flip-meta" id="cp-fm-meta"></div>
+          </header>
+          <div class="cp-flip-mcontent">
+            <p id="cp-fm-desc"></p>
+            <div class="cp-flip-mactions">
+              <a href="#/" id="cp-fm-buy" class="btn btn-primary" onclick="closeFlipModalImmediate()">${L3('عرض المنتج والشراء ←','Voir et acheter →','View & Buy →')}</a>
+            </div>
           </div>
-        `).join('')}
+        </div>
       </div>
     </div>
   </section>
@@ -8147,52 +8174,85 @@ function initFocusFlowCarousel(){
   stage.onpointercancel = () => { startX = null; };
   update();
 }
-function initFoldCarousels(){
-  document.querySelectorAll('[data-fold-carousel]').forEach((wrapper) => {
-    const dests = [...wrapper.querySelectorAll('.cp-fold-item')];
-    if(!dests.length) return;
-    let active = 0;
-    const isEvenIdx = (v) => v % 2 === 0;
-    function update(){
-      dests.forEach((dest, index) => {
-        dest.className = 'cp-fold-item';
-        if(index === active){
-          dest.classList.add('unfolded', isEvenIdx(index) ? 'front' : 'back');
-        }else{
-          dest.classList.add('folded');
-          if(active === null || index < active){
-            dest.classList.add(isEvenIdx(index) ? 'left' : 'right');
-          }else{
-            dest.classList.add(isEvenIdx(index) ? 'right' : 'left');
-          }
-        }
-      });
-    }
-    wrapper.addEventListener('mouseover', (e) => {
-      const dest = e.target.closest('.cp-fold-item');
-      if(!dest) return;
-      const idx = dests.indexOf(dest);
-      if(idx === -1 || idx === active) return;
-      active = idx;
-      update();
-    });
-    wrapper.addEventListener('click', (e) => {
-      const dest = e.target.closest('.cp-fold-item');
-      if(!dest) return;
-      const idx = dests.indexOf(dest);
-      if(idx !== -1 && idx !== active){
-        active = idx;
-        update();
+let _activeFlipCard = null;
+function closeFlipModalImmediate(){
+  const page = document.getElementById('cp-flip-page');
+  if(page) page.dataset.modalState = 'closed';
+  document.body.classList.remove('cp-no-scroll');
+  if(_activeFlipCard){
+    _activeFlipCard.style.opacity = '';
+    _activeFlipCard.classList.remove('card--opened');
+    _activeFlipCard = null;
+  }
+}
+function initFlipCardShowcase(){
+  const page = document.getElementById('cp-flip-page');
+  const modal = document.getElementById('cp-flip-modal');
+  const closeBtn = document.getElementById('cp-flip-close');
+  const overlay = document.getElementById('cp-flip-overlay');
+  if(!page || !modal || !closeBtn || !overlay) return;
+  const cardBorderRadius = 20;
+  const duration = 520;
+  const easing = 'cubic-bezier(.76,.01,.65,1.25)';
+
+  function flipAnim(first, last, opts){
+    const fr = first.getBoundingClientRect();
+    const lr = last.getBoundingClientRect();
+    const dx = fr.left - lr.left;
+    const dy = fr.top - lr.top;
+    const dw = fr.width / (lr.width || 1);
+    const dh = fr.height / (lr.height || 1);
+    return last.animate([
+      { transformOrigin:'top left', borderRadius:`${cardBorderRadius/dw}px / ${cardBorderRadius/dh}px`, transform:`translate(${dx}px,${dy}px) scale(${dw},${dh})` },
+      { transformOrigin:'top left', borderRadius:`${cardBorderRadius}px`, transform:'none' }
+    ], opts);
+  }
+
+  page.querySelectorAll('.cp-flip-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      if(page.dataset.modalState !== 'closed') return;
+      _activeFlipCard = card;
+      document.getElementById('cp-fm-img').src = card.dataset.img || '';
+      document.getElementById('cp-fm-cat').textContent = card.dataset.cat || '';
+      document.getElementById('cp-fm-title').textContent = card.dataset.title || '';
+      document.getElementById('cp-fm-meta').textContent = `${card.dataset.price || ''} · ${card.dataset.stock || 0} ${L3('متوفر','en stock','In stock')}`;
+      document.getElementById('cp-fm-desc').textContent = card.dataset.desc || '';
+      document.getElementById('cp-fm-buy').href = `#/product/${encodeURIComponent(card.dataset.pid || '')}`;
+
+      page.dataset.modalState = 'opening';
+      card.classList.add('card--opened');
+      card.style.opacity = '0';
+      document.body.classList.add('cp-no-scroll');
+
+      if(typeof modal.animate === 'function'){
+        const anim = flipAnim(card, modal, { duration, easing, fill:'both' });
+        anim.onfinish = () => { page.dataset.modalState = 'open'; anim.cancel(); };
+      }else{
+        page.dataset.modalState = 'open';
       }
     });
-    let leaveTimer = null;
-    wrapper.addEventListener('mouseleave', () => {
-      clearTimeout(leaveTimer);
-      leaveTimer = setTimeout(() => { active = 0; update(); }, 350);
-    });
-    wrapper.addEventListener('mouseenter', () => { clearTimeout(leaveTimer); });
-    update();
   });
+
+  function closeFlip(){
+    if(!_activeFlipCard || page.dataset.modalState !== 'open') return;
+    page.dataset.modalState = 'closing';
+    document.body.classList.remove('cp-no-scroll');
+    const cardRef = _activeFlipCard;
+    if(typeof modal.animate === 'function'){
+      const anim = flipAnim(cardRef, modal, { duration, easing, direction:'reverse', fill:'both' });
+      anim.onfinish = () => {
+        page.dataset.modalState = 'closed';
+        cardRef.style.opacity = '1';
+        cardRef.classList.remove('card--opened');
+        _activeFlipCard = null;
+        anim.cancel();
+      };
+    }else{
+      closeFlipModalImmediate();
+    }
+  }
+  closeBtn.onclick = closeFlip;
+  overlay.onclick = closeFlip;
 }
 function adminUploadPromoFile(input){
   const file = input && input.files && input.files[0];
@@ -8313,7 +8373,7 @@ function render(){
   app.innerHTML = html;
   initPromoSlider();
   initFocusFlowCarousel();
-  initFoldCarousels();
+  initFlipCardShowcase();
   document.title = title;
   highlightActiveNav();
   if(!isSameRoute){
@@ -14112,33 +14172,39 @@ html[data-theme="dark"] .cp-view-btn.active{color:#fff;}
 .cp-tile-badge{position:absolute;top:8px;inset-inline-end:8px;background:#e50914;color:#fff;font-size:12.5px;font-weight:900;padding:3px 9px;border-radius:6px;z-index:1;}
 .cp-tile-name{position:absolute;inset-inline:0;bottom:0;padding:8px 10px;background:linear-gradient(to top,rgba(0,0,0,.92),transparent);color:#fff;font-size:13.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
-/* 3D Folding Accordion Showcase (Adapted Destination Carousel) */
-.cp-fold-showcase{padding:42px 0;}
-.cp-fold-wrapper{display:flex;width:100%;height:380px;perspective:650px;transform-style:preserve-3d;direction:ltr;border-radius:16px;overflow:hidden;background:#00080e;box-shadow:0 16px 40px rgba(0,0,0,.16);}
-.cp-fold-item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#fff;text-shadow:0 2px 10px #00080e;transition:all 220ms ease-out;overflow:hidden;cursor:pointer;direction:rtl;padding:16px;text-align:center;}
-.cp-fold-item h3{margin:0!important;font-size:24px!important;font-weight:900!important;color:#fff!important;line-height:1.25;}
-.cp-fold-item hr{height:2px;background:#e50914;border:none;width:54px;margin:12px auto;}
-.cp-fold-caption{margin:0;font-size:16px;font-weight:800;color:#f3f4f6;}
-.cp-fold-item button{border:none;background:#e50914;font-family:inherit;color:#fff;font-size:14px;font-weight:900;padding:10px 24px;margin-top:14px;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px rgba(229,9,20,.4);transition:background .15s,transform .15s;}
-.cp-fold-item button:hover{background:#ff1a26;transform:scale(1.04);}
-.cp-fold-item img{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover;filter:brightness(.68);}
-.cp-fold-item::after{content:"";position:absolute;inset:0;transition:opacity 150ms ease-in;mix-blend-mode:multiply;opacity:0;pointer-events:none;}
-.cp-fold-item.unfolded{flex:8 1;}
-.cp-fold-item.unfolded.front{transform:translateZ(20px);}
-.cp-fold-item.unfolded.back{transform:translateZ(-20px);}
-.cp-fold-item.unfolded.back::after{background:linear-gradient(to right,#000 0%,#fff 25%,#fff 75%,#000 100%);opacity:.45;}
-.cp-fold-item.folded{flex:1 8;}
-.cp-fold-item.folded h3,.cp-fold-item.folded hr,.cp-fold-item.folded p,.cp-fold-item.folded button{display:none;}
-.cp-fold-item.folded::after{opacity:.6;}
-.cp-fold-item.folded.right{transform:rotateY(-30deg) scaleX(1.16);}
-.cp-fold-item.folded.right::after{background:linear-gradient(to left,#fff,#000);}
-.cp-fold-item.folded.left{transform:rotateY(30deg) scaleX(1.16);}
-.cp-fold-item.folded.left::after{background:linear-gradient(to right,#fff,#000);}
-@media (max-width:700px){
-  .cp-fold-wrapper{height:280px;}
-  .cp-fold-item h3{font-size:18px!important;}
-  .cp-fold-caption{font-size:13.5px;}
-}
+/* FLIP Expanding Card Carousel + Modal Showcase */
+.cp-no-scroll{overflow:hidden!important;}
+.cp-flip-section{padding:42px 0;background:var(--bg);}
+.cp-flip-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 4px 26px;scrollbar-width:thin;}
+.cp-flip-track::-webkit-scrollbar{height:6px;}
+.cp-flip-track::-webkit-scrollbar-thumb{background:rgba(15,23,42,.2);border-radius:999px;}
+.cp-flip-card{flex:0 0 calc((100% - 36px)/3);min-width:255px;scroll-snap-align:start;background:#fff;display:flex;padding:24px;flex-direction:column;align-items:flex-start;justify-content:flex-end;border-radius:20px;overflow:hidden;position:relative;z-index:1;height:330px;cursor:pointer;border:1px solid var(--border);box-shadow:0 24px 44px -22px rgba(0,0,0,.22);transition:transform .2s,box-shadow .2s;}
+.cp-flip-card:hover{transform:translateY(-4px);box-shadow:0 30px 54px -20px rgba(0,0,0,.28);}
+@media (max-width:900px){.cp-flip-card{flex:0 0 calc((100% - 18px)/2);height:290px;}}
+@media (max-width:580px){.cp-flip-card{flex:0 0 82%;height:280px;padding:18px;}}
+.cp-flip-card > *{transition:opacity 300ms;}
+.cp-flip-card.card--opened > *{opacity:0;}
+.cp-flip-bg{position:absolute;inset:0;overflow:hidden;background:#0f172a;z-index:-1;}
+.cp-flip-bg img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.92) contrast(1.05);}
+.cp-flip-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,#ffffff 12%,rgba(255,255,255,.78) 38%,rgba(255,255,255,0) 75%);}
+.cp-flip-cat{display:inline-block;color:#fff;background:#e50914;font-size:11.5px;font-weight:800;padding:4px 11px;border-radius:6px;letter-spacing:.02em;}
+.cp-flip-title{margin:10px 0 6px!important;font-size:20px!important;font-weight:900!important;color:#111827!important;line-height:1.25;}
+.cp-flip-meta{font-size:14px;font-weight:800;color:#4b5563;}
+
+.cp-flip-modal-wrap,.cp-flip-overlay{position:fixed;inset:0;z-index:9990;}
+.cp-flip-modal-wrap{display:flex;padding:16px;}
+.cp-flip-overlay{background:rgba(15,23,42,.58);backdrop-filter:blur(3px);transition:opacity 200ms ease;}
+.cp-flip-modal{overflow:hidden;position:relative;margin:auto;width:100%;max-width:500px;height:min(86vh,620px);background:#fff;border-radius:20px;box-shadow:0 32px 70px rgba(0,0,0,.35);}
+.cp-flip-scroll{height:100%;overflow-y:auto;position:relative;z-index:1;}
+.cp-flip-close{position:absolute;top:14px;inset-inline-end:14px;z-index:4;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:#111827;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.15);}
+.cp-flip-mhead{position:relative;display:flex;padding:24px;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:270px;z-index:1;}
+.cp-flip-mcontent{padding:22px 24px 26px;color:#374151;font-size:15px;font-weight:600;line-height:1.65;}
+.cp-flip-mactions{margin-top:18px;display:flex;gap:10px;}
+[data-modal-state="closed"] .cp-flip-modal-wrap,[data-modal-state="closed"] .cp-flip-overlay{pointer-events:none;opacity:0;}
+[data-modal-state="closed"] .cp-flip-modal{opacity:0;}
+[data-modal-state="opening"] .cp-flip-mhead,[data-modal-state="opening"] .cp-flip-mcontent,[data-modal-state="opening"] .cp-flip-close,
+[data-modal-state="closing"] .cp-flip-mhead,[data-modal-state="closing"] .cp-flip-mcontent,[data-modal-state="closing"] .cp-flip-close{opacity:0;}
+[data-modal-state="open"] .cp-flip-mhead,[data-modal-state="open"] .cp-flip-mcontent{transition:opacity 350ms;}
 
 .cp-community-band{padding:44px 0;background:var(--bg);}
 .cp-comm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
