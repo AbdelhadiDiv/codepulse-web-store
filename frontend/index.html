@@ -4531,19 +4531,45 @@ function starRow(rating){
 function renderSellerAvatarHtml(p, sizeClass){
   const name = p.sellerName || L3('متجر CodePulse','Boutique CodePulse','CodePulse Store');
   const initial = String(name).trim().charAt(0).toUpperCase() || 'C';
-  if(p.sellerAvatar){
-    return `<img src="${esc(p.sellerAvatar)}" alt="${esc(name)}" class="${sizeClass||'p-seller-avatar'}">`;
+  const avatarSrc = p.sellerAvatar || (!p.sellerId ? 'codepulse-logo.jpg' : '');
+  if(avatarSrc){
+    return `<img src="${esc(avatarSrc)}" alt="${esc(name)}" class="${sizeClass||'p-seller-avatar'}">`;
   }
   return `<span class="p-seller-initial">${esc(initial)}</span>`;
 }
-async function toggleProductLike(id, ev){
+function getProductPositivePercent(p){
+  if(typeof p.positivePercent === 'number') return p.positivePercent;
+  const likes = Number(p.likesCount)||0;
+  const dislikes = Number(p.dislikesCount)||0;
+  if(likes + dislikes > 0) return Math.round((likes / (likes + dislikes)) * 100);
+  if(Number(p.rating) > 0) return Math.round((Number(p.rating) / 5) * 100);
+  return 100;
+}
+function renderProductVoteBar(p){
+  const likes = Number(p.likesCount)||0;
+  const dislikes = Number(p.dislikesCount)||0;
+  const pct = getProductPositivePercent(p);
+  return `<div class="cp-vote-bar">
+    <span class="cp-vote-pct" title="${L3('نسبة التقييم الإيجابي','Taux positif','Positive rating')}">${pct}%</span>
+    <button type="button" class="p-like-btn ${p.likedByMe?'liked':''}" onclick="toggleProductLike('${esc(p.id)}', event, 'like')" aria-label="Like">
+      <span>👍</span><span>${likes}</span>
+    </button>
+    <button type="button" class="p-like-btn p-dislike-btn ${p.dislikedByMe?'disliked':''}" onclick="toggleProductLike('${esc(p.id)}', event, 'dislike')" aria-label="Dislike">
+      <span>👎</span><span>${dislikes}</span>
+    </button>
+  </div>`;
+}
+async function toggleProductLike(id, ev, type){
   if(ev){ ev.preventDefault(); ev.stopPropagation(); }
   try{
-    const r = await apiFetch('/products/'+encodeURIComponent(id)+'/like', { method:'POST' });
+    const r = await apiFetch('/products/'+encodeURIComponent(id)+'/like', { method:'POST', body:{ type: type || 'like' } });
     const target = state.products.find(x=>x.id===id);
     if(target){
       target.likesCount = r.likesCount;
+      target.dislikesCount = r.dislikesCount || 0;
       target.likedByMe = r.likedByMe;
+      target.dislikedByMe = Boolean(r.dislikedByMe);
+      target.positivePercent = r.positivePercent;
     }
     if(r.topSellerId !== undefined){
       state.products.forEach(x=>{ x.isTopSeller = !!(x.sellerId && x.sellerId === r.topSellerId); });
@@ -4571,10 +4597,7 @@ function productCard(p){
         ${topBadge}
         ${tierBadge}
       </a>
-      <button type="button" class="p-like-btn ${p.likedByMe?'liked':''}" onclick="toggleProductLike('${esc(p.id)}', event)" aria-label="Like">
-        <span>${p.likedByMe ? '♥' : '♡'}</span>
-        <span>${likesCount}</span>
-      </button>
+      ${renderProductVoteBar(p)}
     </div>`;
   return `
   <div class="product-card">
@@ -4838,10 +4861,7 @@ function z2uCompactCard(p){
         ${p.sellerVerified ? `<span class="verified-badge">${L3('موثّق','Vérifié','Verified')}</span>` : ''}
         ${topBadge}
       </a>
-      <button type="button" class="p-like-btn ${p.likedByMe?'liked':''}" onclick="toggleProductLike('${esc(p.id)}', event)">
-        <span>${p.likedByMe ? '♥' : '♡'}</span>
-        <span>${likesCount}</span>
-      </button>
+      ${renderProductVoteBar(p)}
     </div>
   </div>`;
 }
@@ -5011,10 +5031,7 @@ function pageProduct(id){
             ${p.sellerVerified?`<span class="verified-badge">${L3('موثّق','Vérifié','Verified')}</span>`:''}
             ${p.isTopSeller?`<span class="p-top-badge">★ ${L3('أفضل بائع','Top Vendeur','Top Seller')}</span>`:''}
           </a>
-          <button type="button" class="p-like-btn ${p.likedByMe?'liked':''}" onclick="toggleProductLike('${esc(p.id)}', event)">
-            <span>${p.likedByMe ? '♥' : '♡'}</span>
-            <span>${Number(p.likesCount)||0}</span>
-          </button>
+          ${renderProductVoteBar(p)}
         </div>
         <p style="color:var(--text-muted);font-size:14.5px;white-space:pre-line;">${esc((p.desc&&(p.desc[state.lang]||p.desc.ar))||'')}</p>
 
@@ -13137,6 +13154,10 @@ html,body{max-width:100%!important;overflow-x:hidden!important;}
   .hero-title,.ok-auth-title{font-size:22px!important;line-height:1.35!important;}
   .header-login [data-login-label]{max-width:68px!important;}
 }
+.cp-vote-bar{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;}
+.cp-vote-pct{font-size:11.5px;font-weight:800;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;padding:2px 7px;border-radius:999px;}
+.p-like-btn.liked{color:#047857;border-color:#6ee7b7;background:#ecfdf5;}
+.p-dislike-btn.disliked{color:#be123c;border-color:#fda4af;background:#fff1f2;}
 </style>
 </body>
 </html>

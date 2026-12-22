@@ -112,17 +112,39 @@ function computeTopSellerId(allProducts, allUsers, allOrders) {
 function enrichProduct(p, allUsers, topSellerId, viewerKey) {
   const boosted = isBoosted(p);
   const likedBy = Array.isArray(p.likedBy) ? p.likedBy : [];
+  const dislikedBy = Array.isArray(p.dislikedBy) ? p.dislikedBy : [];
   const likesCount = Math.max(likedBy.length, Number(p.likes) || 0);
+  const dislikesCount = Math.max(dislikedBy.length, Number(p.dislikes) || 0);
   const likedByMe = viewerKey ? likedBy.includes(viewerKey) : false;
+  const dislikedByMe = viewerKey ? dislikedBy.includes(viewerKey) : false;
+  const totalVotes = likesCount + dislikesCount;
+  const positivePercent = totalVotes > 0
+    ? Math.round((likesCount / totalVotes) * 100)
+    : (Number(p.rating) > 0 ? Math.round((Number(p.rating) / 5) * 100) : 100);
   if (!p.sellerId) {
-    return { ...p, boosted, likesCount, likedByMe, sellerAvatar: '', isTopSeller: false };
+    const adminUser = (allUsers || []).find(u => u && u.role === 'admin' && u.avatar);
+    return {
+      ...p,
+      boosted,
+      likesCount,
+      dislikesCount,
+      likedByMe,
+      dislikedByMe,
+      positivePercent,
+      sellerAvatar: (adminUser && adminUser.avatar) || 'codepulse-logo.jpg',
+      sellerName: p.sellerName || (adminUser && adminUser.name) || 'CodePulse',
+      isTopSeller: false,
+    };
   }
   const su = allUsers.find(u => u.id === p.sellerId);
   return {
     ...p,
     boosted,
     likesCount,
+    dislikesCount,
     likedByMe,
+    dislikedByMe,
+    positivePercent,
     sellerAvatar: (su && su.avatar) || '',
     sellerName: p.sellerName || (su && su.seller && su.seller.storeName) || (su && su.name) || '',
     sellerVerified: !!(su && su.seller && su.seller.verified),
@@ -148,25 +170,59 @@ function getOne(req, res, params) {
   ok(res, { product: enrichProduct(product, allUsers, topSellerId, viewerKey) });
 }
 
-function toggleLike(req, res, params) {
+async function toggleLike(req, res, params) {
+  let body = {};
+  try { body = await readBody(req); } catch { body = {}; }
+  const voteType = body && body.type === 'dislike' ? 'dislike' : 'like';
+
   const products = db.get('products') || [];
   const idx = products.findIndex(p => p.id === params.id);
   if (idx === -1) return notFound(res, 'المنتج غير موجود / product not found');
   const viewerKey = getViewerKey(req);
   const likedBy = Array.isArray(products[idx].likedBy) ? products[idx].likedBy.slice() : [];
-  const pos = likedBy.indexOf(viewerKey);
-  if (pos === -1) likedBy.push(viewerKey);
-  else likedBy.splice(pos, 1);
+  const dislikedBy = Array.isArray(products[idx].dislikedBy) ? products[idx].dislikedBy.slice() : [];
+
+  if (voteType === 'like') {
+    const pos = likedBy.indexOf(viewerKey);
+    if (pos === -1) {
+      likedBy.push(viewerKey);
+      const dPos = dislikedBy.indexOf(viewerKey);
+      if (dPos !== -1) dislikedBy.splice(dPos, 1);
+    } else {
+      likedBy.splice(pos, 1);
+    }
+  } else {
+    const dPos = dislikedBy.indexOf(viewerKey);
+    if (dPos === -1) {
+      dislikedBy.push(viewerKey);
+      const pos = likedBy.indexOf(viewerKey);
+      if (pos !== -1) likedBy.splice(pos, 1);
+    } else {
+      dislikedBy.splice(dPos, 1);
+    }
+  }
+
   products[idx].likedBy = likedBy;
+  products[idx].dislikedBy = dislikedBy;
   products[idx].likes = likedBy.length;
+  products[idx].dislikes = dislikedBy.length;
   db.set('products', products);
+
+  const totalVotes = likedBy.length + dislikedBy.length;
+  const positivePercent = totalVotes > 0
+    ? Math.round((likedBy.length / totalVotes) * 100)
+    : (Number(products[idx].rating) > 0 ? Math.round((Number(products[idx].rating) / 5) * 100) : 100);
+
   const allUsers = db.get('users') || [];
   const allOrders = db.get('orders') || [];
   const topSellerId = computeTopSellerId(products, allUsers, allOrders);
   ok(res, {
     id: products[idx].id,
     likesCount: likedBy.length,
-    likedByMe: pos === -1,
+    dislikesCount: dislikedBy.length,
+    likedByMe: likedBy.includes(viewerKey),
+    dislikedByMe: dislikedBy.includes(viewerKey),
+    positivePercent,
     topSellerId,
   });
 }
