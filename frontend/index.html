@@ -4473,9 +4473,10 @@ function renderHeaderFooter(){
     const displayName = isSeller() ? state.user.seller.storeName : state.user.name;
     const initChar = String(displayName || 'U').trim().charAt(0).toUpperCase();
     if(avatarSlot){
-      avatarSlot.innerHTML = state.user.avatar
+      const avHtml = state.user.avatar
         ? `<img src="${esc(state.user.avatar)}" alt="${esc(displayName)}" class="cp-hdr-avatar">`
         : `<span class="cp-hdr-avatar-init">${esc(initChar)}</span>`;
+      avatarSlot.innerHTML = `<span class="cp-av-wrap">${avHtml}<span class="cp-online-dot" title="${L3('متصل','En ligne','Online')}"></span></span>`;
       avatarSlot.style.display = 'inline-flex';
     }
     if(loginSvg) loginSvg.style.display = 'none';
@@ -13454,6 +13455,8 @@ html,body{max-width:100%!important;overflow-x:hidden!important;}
 .cp-marquee-viewport:hover .cp-marquee-track{animation-play-state:paused;}
 .cp-marquee-track a{display:inline-block;font-weight:800;text-decoration:none;transition:color .15s ease;}
 @keyframes cpMarqueeScroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+.cp-av-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.cp-online-dot{position:absolute;top:-1px;inset-inline-end:-1px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid #ffffff;box-shadow:0 0 0 1px rgba(34,197,94,.35);}
 </style>
 </body>
 </html>

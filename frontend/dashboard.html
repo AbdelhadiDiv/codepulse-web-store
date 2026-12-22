@@ -156,6 +156,8 @@
     }
     .quota-bar { height: 8px; border-radius: 999px; background: #e5e7eb; overflow: hidden; margin: 8px 0; }
     .quota-fill { height: 100%; background: var(--primary); }
+    .av-wrap { position: relative; display: inline-flex; flex: 0 0 auto; }
+    .online-dot { position: absolute; top: 1px; inset-inline-end: 1px; width: 13px; height: 13px; border-radius: 50%; background: #22c55e; border: 2px solid #ffffff; }
   </style>
 </head>
 <body>
@@ -278,7 +280,7 @@
         document.getElementById('dash-root').innerHTML = `
           <div class="hero">
             <div class="user-box">
-              ${u.avatar ? `<img src="${esc(u.avatar)}" class="user-av" alt="">` : `<div class="user-init">${esc(init)}</div>`}
+              <div class="av-wrap">${u.avatar ? `<img src="${esc(u.avatar)}" class="user-av" alt="">` : `<div class="user-init">${esc(init)}</div>`}<span class="online-dot" title="متصل"></span></div>
               <div>
                 <div style="font-size:20px;font-weight:900;">مرحباً، ${esc(u.name)}</div>
                 <div style="font-size:13px;color:var(--muted);">${esc(u.email)}</div>
