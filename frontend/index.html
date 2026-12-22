@@ -3710,8 +3710,6 @@ header.site-header{
   </div>
 </footer>
 
-<div class="social-float" id="social-float"></div>
-
 <a class="wa-float" id="wa-float" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب">
   <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.7 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.1-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.3-.3.6-.4.8-.4h.6c.2 0 .5 0 .7.5.3.7.9 2.2 1 2.4.1.2.1.4 0 .6-.1.2-.2.3-.4.5-.2.2-.4.5-.5.6-.2.2-.4.4-.2.7.2.3.9 1.5 2 2.4 1.3 1.2 2.4 1.5 2.7 1.7.3.2.5.1.7-.1.2-.2.8-.9 1-1.2.2-.3.4-.3.7-.2.3.1 1.8.8 2.1 1 .3.1.5.2.6.3.1.2.1.9-.1 1.6Z"/></svg>
 </a>
@@ -4460,7 +4458,6 @@ function renderHeaderFooter(){
 
   document.getElementById('foot-social').innerHTML = socialLinksHtml(16);
   document.getElementById('topbar-social').innerHTML = socialLinksHtml(13);
-  document.getElementById('social-float').innerHTML = socialLinksHtml(18);
 
   document.getElementById('foot-bottom').textContent = `© 2026 ${state.settings.storeName[state.lang]} - ${t('rights')}`;
 
@@ -13055,7 +13052,11 @@ body.cp-dashboard-mode .topbar,
 body.cp-dashboard-mode header.site-header,
 body.cp-dashboard-mode .market-nav-rail,
 body.cp-dashboard-mode footer.site-footer,
-body.cp-dashboard-mode .cart-float-trigger{display:none!important;}
+body.cp-dashboard-mode .cart-float-trigger,
+body.cp-dashboard-mode .wa-float{display:none!important;}
+.social-float{display:none!important;}
+.wa-float{bottom:92px!important;inset-inline-end:22px!important;width:48px!important;height:48px!important;box-shadow:0 8px 22px rgba(0,0,0,.18)!important;}
+@media(max-width:600px){.wa-float{bottom:84px!important;inset-inline-end:16px!important;width:44px!important;height:44px!important;}}
 .cp-dash-shell{min-height:100vh;background:var(--bg);padding-bottom:44px;}
 .cp-dash-topbar{position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--border);padding:12px 0;}
 .cp-dash-topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
