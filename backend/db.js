@@ -27,6 +27,7 @@ function load() {
   // Ensure Global Automated Payment Methods exist (Z2U / G2G style, zero admin intervention)
   if (!Array.isArray(data.paymentMethods)) data.paymentMethods = [];
   const globalMethods = [
+    { id: 'gsmpay', name: 'GSM PAY (بطاقة الدفع الرئيسية)', active: true, global: true, autoComplete: true, primary: true, instructions: 'بوابة الدفع الرئيسية في المتجر — دفع فوري آمن وتأكيد تلقائي' },
     { id: 'stripe_card', name: 'Visa / Mastercard / Apple Pay', active: true, global: true, autoComplete: true, instructions: 'دفع عالمي فوري بالبطاقة البنكية مع تسليم تلقائي مباشر' },
     { id: 'binance_pay', name: 'Binance Pay', active: true, global: true, autoComplete: true, instructions: 'دفع فوري عبر Binance Pay بدون رسوم وتفعيل تلقائي للطلب' },
     { id: 'usdt_crypto', name: 'USDT (TRC20 / BEP20)', active: true, global: true, autoComplete: true, instructions: 'تحويل عملة USDT الرقمية مع تأكيد وتسليم فوري' },

@@ -5130,13 +5130,14 @@ function pageCheckout(){
       </div>
     </div>`;
   }
-  const GLOBAL_AUTO_IDS = ['stripe_card', 'binance_pay', 'usdt_crypto', 'paypal'];
+  const GLOBAL_AUTO_IDS = ['gsmpay', 'stripe_card', 'binance_pay', 'usdt_crypto', 'paypal'];
   const walletBal = state.user ? (Number(state.user.walletAvailable) || 0) : 0;
   const walletCanPay = !!(state.user && walletBal >= fb.total);
-  const globalMethods = state.paymentMethods.filter(m => GLOBAL_AUTO_IDS.includes(m.id));
+  const globalMethods = state.paymentMethods.filter(m => GLOBAL_AUTO_IDS.includes(m.id))
+    .sort((a, b) => GLOBAL_AUTO_IDS.indexOf(a.id) - GLOBAL_AUTO_IDS.indexOf(b.id));
   const localMethods = state.paymentMethods.filter(m => !GLOBAL_AUTO_IDS.includes(m.id));
   const firstActiveGlobal = globalMethods.find(m => m.active);
-  const defaultMethodId = walletCanPay ? 'wallet' : (firstActiveGlobal ? firstActiveGlobal.id : (localMethods.find(m=>m.active)?.id || ''));
+  const defaultMethodId = firstActiveGlobal ? firstActiveGlobal.id : (walletCanPay ? 'wallet' : (localMethods.find(m=>m.active)?.id || ''));
 
   const renderPayOpt = (m, isGlobal) => {
     const checked = defaultMethodId === m.id ? 'checked' : '';
@@ -5252,6 +5253,17 @@ async function submitOrder(e){
       return; // startChargilyCheckout handles navigation (success) or redirect to failure page
     }
     const pm = payload.paymentMethod;
+    if(pm === 'gsmpay'){
+      const gRes = await apiFetch('/orders/' + encodeURIComponent(r.order.id) + '/gsmpay-checkout', { method:'POST' });
+      if(gRes.alreadyCompleted){
+        location.hash = `#/order-success/${r.order.id}`;
+        return;
+      }
+      if(gRes.checkoutUrl){
+        window.location.href = gRes.checkoutUrl;
+        return;
+      }
+    }
     if(['stripe_card', 'binance_pay', 'usdt_crypto', 'paypal'].includes(pm)){
       location.hash = `#/pay-global/${r.order.id}?method=${encodeURIComponent(pm)}`;
       return;

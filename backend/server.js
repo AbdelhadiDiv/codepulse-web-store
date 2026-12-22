@@ -18,6 +18,7 @@ const reviewRoutes = require('./routes/reviews');
 const faqRoutes = require('./routes/faq');
 const adminRoutes = require('./routes/admin');
 const chargilyRoutes = require('./routes/chargily');
+const gsmpayRoutes = require('./routes/gsmpay');
 const jobRoutes = require('./routes/jobs');
 const aiMatcherRoutes = require('./routes/aiMatcher');
 const sellerRoutes = require('./routes/sellers');
@@ -111,6 +112,8 @@ router.post('/api/v1/orders', resellerB2BRoutes.v1CreateOrder);
 // ---------------- Chargily Pay (online gateway) ----------------
 router.post('/api/orders/:id/chargily-checkout', (req, res, params) => chargilyRoutes.createCheckout(req, res, params));
 router.post('/api/webhooks/chargily', chargilyRoutes.webhook);
+router.post('/api/orders/:id/gsmpay-checkout', (req, res, params) => gsmpayRoutes.createCheckout(req, res, params));
+router.post('/api/webhooks/gsmpay', gsmpayRoutes.webhook);
 
 // ---------------- Settings ----------------
 router.get('/api/settings', settingsRoutes.get);
