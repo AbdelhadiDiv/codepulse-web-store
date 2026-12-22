@@ -11802,30 +11802,36 @@ button.btn-primary:hover{
   color:#ffffff!important;
 }
 
-/* Clean, human-built Top Navigation (no floating white pill boxes, clean underline) */
+/* Spacious, Modern Top Navigation */
 header.site-header nav.main-nav{
   border-top:1px solid var(--border)!important;
   border-bottom:none!important;
-  gap:6px!important;
-  padding:8px 0!important;
+  gap:16px!important;
+  padding:10px 0!important;
   margin:0!important;
+  flex-wrap:wrap!important;
 }
 header.site-header nav.main-nav a{
   background:transparent!important;
   box-shadow:none!important;
-  border-radius:0!important;
-  border-bottom:2px solid transparent!important;
-  padding:8px 12px!important;
+  border-radius:10px!important;
+  border-bottom:none!important;
+  padding:9px 18px!important;
   margin:0!important;
-  font-size:14.5px!important;
-  font-weight:600!important;
+  font-size:15px!important;
+  font-weight:800!important;
   color:var(--text)!important;
+  transition:background .16s ease,color .16s ease,transform .16s ease!important;
 }
-header.site-header nav.main-nav a:hover,
-header.site-header nav.main-nav a.active{
-  background:transparent!important;
+header.site-header nav.main-nav a:hover{
+  background:rgba(229,9,20,.08)!important;
   color:#E50914!important;
-  border-bottom-color:#E50914!important;
+  transform:translateY(-1px);
+}
+header.site-header nav.main-nav a.active{
+  background:#E50914!important;
+  color:#ffffff!important;
+  box-shadow:0 4px 12px rgba(229,9,20,.25)!important;
 }
 header.site-header .market-nav-rail{
   background:var(--bg)!important;
