@@ -5287,20 +5287,19 @@ function pageCheckout(){
     <form onsubmit="submitOrder(event)">
       <div class="admin-card">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
-          <strong style="font-size:15px;">${L3('1. بيانات الاستلام والحساب','1. Informations de livraison','1. Buyer & Delivery Details')}</strong>
+          <strong style="font-size:15px;">${L3('1. اختر طريقة الدفع','1. Choisissez le mode de paiement','1. Choose Payment Method')}</strong>
           <span class="pay-tag" style="background:#ecfdf5;color:#047857;">✓ ${L3('حماية المشتري Escrow 100%','Protection Acheteur 100%','100% Escrow Protected')}</span>
         </div>
-        <div class="grid-2">
-          <div class="form-group"><label>${t('f_name')}</label><input required class="input" type="text" id="co-name" value="${esc(state.user.name||'')}"></div>
-          <div class="form-group"><label>${t('f_email')}</label><input required class="input" type="email" id="co-email" value="${esc(state.user.email||'')}"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);margin-bottom:14px;font-size:13px;">
+          <div>
+            <span class="muted">${L3('حساب الاستلام:','Compte destinataire :','Delivery account:')}</span>
+            <strong style="margin-inline-start:6px;">${esc(state.user.name||'')}</strong>
+            <span class="muted" style="margin-inline-start:6px;">(${esc(state.user.email||'')}${state.user.phone ? ' · ' + esc(state.user.phone) : ''})</span>
+          </div>
+          <a href="#/account" style="font-size:12px;font-weight:700;color:var(--accent);text-decoration:none;">${L3('تعديل الحساب','Modifier','Edit Account')}</a>
         </div>
-        <div class="grid-2">
-          <div class="form-group"><label>${t('f_phone')} (${L3('اختياري','Optionnel','Optional')})</label><input class="input" type="tel" id="co-phone" value="${esc(state.user.phone||'')}"></div>
-          <div class="form-group"><label>${t('f_wa')} (${L3('اختياري','Optionnel','Optional')})</label><input class="input" type="tel" id="co-wa"></div>
-        </div>
-        <div class="form-group"><label>${t('f_notes')}</label><textarea class="input" id="co-notes" rows="2"></textarea></div>
-        <div class="form-group" style="margin-top:14px;">
-          <label style="font-size:15px;font-weight:800;margin-bottom:8px;display:block;">${L3('2. الدفع العالمي التلقائي (تسليم فوري بدون تدخل الإدارة)','2. Paiement Global Automatisé','2. Automated Global Payment (No Admin Wait)')}</label>
+        <div class="form-group">
+          <label style="font-size:15px;font-weight:800;margin-bottom:8px;display:block;">${L3('الدفع العالمي التلقائي (تسليم فوري بدون تدخل الإدارة)','Paiement Global Automatisé','Automated Global Payment (No Admin Wait)')}</label>
           ${globalMethods.map(m => renderPayOpt(m, true)).join('')}
           ${walletOpt}
         </div>
@@ -5309,6 +5308,7 @@ function pageCheckout(){
           <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--text-muted);">${L3('طرق دفع إضافية (محلية)','Méthodes locales','Additional local methods')}</summary>
           <div style="margin-top:8px;">${localMethods.map(m => renderPayOpt(m, false)).join('')}</div>
         </details>` : ''}
+        <div class="form-group" style="margin-top:12px;"><label>${t('f_notes')}</label><textarea class="input" id="co-notes" rows="2"></textarea></div>
       </div>
       <button class="btn btn-primary btn-block" type="submit" id="co-submit" style="font-size:16px;padding:14px;">${L3('المتابعة للدفع الفوري ←','Continuer vers le paiement →','Continue to Instant Payment →')}</button>
     </form>
@@ -5337,11 +5337,11 @@ async function submitOrder(e){
   const payload = {
     items: state.cart.map(c=>({ productId:c.productId, variantIndex:c.variantIndex, qty:c.qty })),
     customer: {
-      name: document.getElementById('co-name').value,
-      email: document.getElementById('co-email').value,
-      phone: document.getElementById('co-phone').value,
-      whatsapp: document.getElementById('co-wa').value,
-      notes: document.getElementById('co-notes').value,
+      name: state.user.name || '',
+      email: state.user.email || '',
+      phone: state.user.phone || '',
+      whatsapp: state.user.phone || '',
+      notes: (document.getElementById('co-notes') ? document.getElementById('co-notes').value : ''),
     },
     paymentMethod: paySelected ? paySelected.value : null,
   };
@@ -5770,6 +5770,11 @@ function pageRegister(){
           <input required type="email" id="re-email" autocomplete="email">
         </div>
         <div class="ok-field">
+          <label for="re-phone">${t('f_phone')}</label>
+          <span class="ok-field-ico">${authIcon('user')}</span>
+          <input required type="tel" id="re-phone" autocomplete="tel" placeholder="05XXXXXXXX">
+        </div>
+        <div class="ok-field">
           <label for="re-password">${t('f_password')}</label>
           <span class="ok-field-ico">${authIcon('key')}</span>
           <input required type="password" id="re-password" minlength="6" autocomplete="new-password">
@@ -5791,11 +5796,12 @@ async function handleRegister(e){
   e.preventDefault();
   const name = document.getElementById('re-name').value;
   const email = document.getElementById('re-email').value;
+  const phone = (document.getElementById('re-phone') ? document.getElementById('re-phone').value.trim() : '');
   const password = document.getElementById('re-password').value;
   const password2 = document.getElementById('re-password2').value;
   if(password !== password2){ showToast(t('f_confirm_password')); return; }
   try{
-    const r = await apiFetch('/auth/register', { method:'POST', body:{ name, email, password } });
+    const r = await apiFetch('/auth/register', { method:'POST', body:{ name, email, phone, password } });
     state.authToken = r.token; saveSession(r.token);
     state.user = r.user;
     renderHeaderFooter();
