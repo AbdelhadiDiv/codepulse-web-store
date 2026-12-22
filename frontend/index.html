@@ -4788,24 +4788,6 @@ function pageHome(){
 
   return `
   ${promoBannerHtml}
-  <section class="min-hero">
-    <div class="container min-hero-inner">
-      <h1>${L3('اشتراكاتك وبطاقاتك الرقمية في مكان واحد','Vos abonnements et cartes numériques','Digital Products & Subscriptions')}</h1>
-      <form class="min-search-box" onsubmit="submitG2gHeroSearch(event)">
-        <input type="text" id="g2g-hero-search" autocomplete="off">
-        <button type="submit" class="btn btn-primary min-search-btn">${L3('بحث','Rechercher','Search')}</button>
-      </form>
-      <div class="min-quick-tags cp-marquee-wrap">
-        <span class="cp-marquee-label">${L3('الأكثر طلباً:','Populaire :','Popular:')}</span>
-        <div class="cp-marquee-viewport">
-          <div class="cp-marquee-track">
-            ${(state.settings.popularTags||[]).map(tag=>`<a href="#/shop?search=${encodeURIComponent(tag)}">${esc(tag)}</a>`).join('')}
-            ${(state.settings.popularTags||[]).map(tag=>`<a href="#/shop?search=${encodeURIComponent(tag)}" aria-hidden="true">${esc(tag)}</a>`).join('')}
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <section class="min-section">
     <div class="container">
@@ -5095,6 +5077,24 @@ function pageShop(query){
       <h1>${esc(heroTitle)}</h1>
     </div>
   </div>
+  <section class="min-hero">
+    <div class="container min-hero-inner">
+      <h2 style="margin:0 0 14px;font-size:26px;font-weight:900;">${L3('اشتراكاتك وبطاقاتك الرقمية في مكان واحد','Vos abonnements et cartes numériques','Digital Products & Subscriptions')}</h2>
+      <form class="min-search-box" onsubmit="submitG2gHeroSearch(event)">
+        <input type="text" id="g2g-hero-search" autocomplete="off" value="${esc(shopFilters.search||'')}">
+        <button type="submit" class="btn btn-primary min-search-btn">${L3('بحث','Rechercher','Search')}</button>
+      </form>
+      <div class="min-quick-tags cp-marquee-wrap">
+        <span class="cp-marquee-label">${L3('الأكثر طلباً:','Populaire :','Popular:')}</span>
+        <div class="cp-marquee-viewport">
+          <div class="cp-marquee-track">
+            ${(state.settings.popularTags||[]).map(tag=>`<a href="#/shop?search=${encodeURIComponent(tag)}">${esc(tag)}</a>`).join('')}
+            ${(state.settings.popularTags||[]).map(tag=>`<a href="#/shop?search=${encodeURIComponent(tag)}" aria-hidden="true">${esc(tag)}</a>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
   <div class="section z2u-shop-section">
     <div class="container">
       <div class="shop-toolbar z2u-toolbar">
