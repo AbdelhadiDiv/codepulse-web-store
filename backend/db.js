@@ -20,7 +20,7 @@ function load() {
   data = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
 
   // Ensure Phase 1-3 marketplace/wallet collections exist even on older db.json files.
-  for (const col of ['walletTransactions', 'escrowEntries', 'withdrawals', 'sellerVault', 'orderMessages', 'notifications']) {
+  for (const col of ['walletTransactions', 'escrowEntries', 'withdrawals', 'sellerVault', 'orderMessages', 'notifications', 'directMessages']) {
     if (!Array.isArray(data[col])) data[col] = [];
   }
 

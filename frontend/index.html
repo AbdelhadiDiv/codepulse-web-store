@@ -5104,7 +5104,7 @@ function pageProduct(id){
                 <div style="font-size:12px;color:#047857;font-weight:800;">${posPct}% ${L3('إيجابي','positif','positive')} ${p.isTopSeller?`· ${L3('أفضل بائع','Top','Top Seller')}`:''}</div>
               </div>
             </a>
-            <a href="${sellerHref}" class="z2u-chat-btn">${L3('تواصل','Chat','Chat')}</a>
+            <button type="button" class="z2u-chat-btn" style="border:0;cursor:pointer;" onclick="openBuyerSellerChat('${esc(p.sellerId||'store_admin')}','${esc(sellerDisplayName)}','${esc(p.id)}','${esc(p.nameAr||p.nameEn||'')}','${esc(p.sellerAvatar||(!p.sellerId?'codepulse-logo.jpg':''))}')">${L3('تواصل','Chat','Chat')}</button>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0;">
@@ -5872,12 +5872,147 @@ function handleProfileAvatar(input){
   };
   reader.readAsDataURL(file);
 }
+let _chatState = { open:false, peerId:'', peerName:'', peerAvatar:'', productId:'', productName:'', messages:[], timer:null };
+function closeBuyerChat(){
+  _chatState.open = false;
+  if(_chatState.timer){ clearInterval(_chatState.timer); _chatState.timer = null; }
+  const box = document.getElementById('cp-chat-portal');
+  if(box) box.style.display = 'none';
+}
+async function openBuyerSellerChat(peerId, peerName, productId, productName, peerAvatar){
+  if(!state.user){
+    showToast(L3('يجب تسجيل الدخول لمراسلة البائع','Connectez-vous pour discuter','Please sign in to chat with the seller'));
+    location.hash = '#/login';
+    return;
+  }
+  _chatState = {
+    open: true,
+    peerId: peerId || 'store_admin',
+    peerName: peerName || 'CodePulse',
+    peerAvatar: peerAvatar || '',
+    productId: productId || '',
+    productName: productName || '',
+    messages: [],
+    timer: _chatState.timer,
+  };
+  if(_chatState.timer) clearInterval(_chatState.timer);
+  let box = document.getElementById('cp-chat-portal');
+  if(!box){
+    box = document.createElement('div');
+    box.id = 'cp-chat-portal';
+    box.className = 'cp-chat-overlay';
+    box.onclick = function(ev){ if(ev.target === box) closeBuyerChat(); };
+    document.body.appendChild(box);
+  }
+  renderChatPortalShell();
+  box.style.display = 'flex';
+  await loadChatMessages();
+  _chatState.timer = setInterval(()=>{ if(_chatState.open) loadChatMessages(true); }, 4000);
+}
+function renderChatPortalShell(){
+  const box = document.getElementById('cp-chat-portal');
+  if(!box) return;
+  const initC = String(_chatState.peerName||'C').trim().charAt(0).toUpperCase();
+  const avatarHtml = _chatState.peerAvatar
+    ? `<img src="${esc(_chatState.peerAvatar)}" alt="" class="p-seller-avatar" style="width:36px;height:36px;flex:0 0 36px;">`
+    : `<span class="p-seller-initial" style="width:36px;height:36px;flex:0 0 36px;">${esc(initC)}</span>`;
+  box.innerHTML = `<div class="cp-chat-modal">
+    <div class="cp-chat-head">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        ${avatarHtml}
+        <div style="min-width:0;">
+          <strong style="display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(_chatState.peerName)}</strong>
+          <small style="color:#10b981;font-weight:700;font-size:11.5px;">${L3('بوابة المحادثة المباشرة','Chat en direct','Live Buyer-Seller Chat')}</small>
+        </div>
+      </div>
+      <button type="button" onclick="closeBuyerChat()" class="cp-chat-close" aria-label="Close">×</button>
+    </div>
+    ${_chatState.productName ? `<div class="cp-chat-context">${L3('بخصوص المنتج:','Produit :','Regarding:')} <strong>${esc(_chatState.productName)}</strong></div>` : ''}
+    <div class="cp-chat-body" id="cp-chat-body"><div class="muted" style="text-align:center;padding:24px;">${L3('جاري تحميل الرسائل...','Chargement...','Loading messages...')}</div></div>
+    <form class="cp-chat-foot" onsubmit="sendChatMessage(event)">
+      <input type="text" id="cp-chat-input" class="input" maxlength="1000" required placeholder="${L3('اكتب رسالتك للبائع هنا...','Écrivez votre message...','Write your message...')}">
+      <button type="submit" class="btn btn-primary" style="flex:0 0 auto;padding:0 18px;font-weight:800;">${L3('إرسال','Envoyer','Send')}</button>
+    </form>
+  </div>`;
+}
+async function loadChatMessages(silent){
+  if(!_chatState.open || !state.user) return;
+  try{
+    const r = await apiFetch('/chat/messages?peerId=' + encodeURIComponent(_chatState.peerId));
+    _chatState.messages = r.items || [];
+    const bodyEl = document.getElementById('cp-chat-body');
+    if(!bodyEl) return;
+    if(!_chatState.messages.length){
+      bodyEl.innerHTML = `<div class="muted" style="text-align:center;padding:28px 12px;font-size:13px;">${L3('ابدأ المحادثة الآن للاستفسار عن المنتج أو التسليم.','Commencez la discussion avec le vendeur.','Start chatting with the seller now.')}</div>`;
+      return;
+    }
+    const isMe = m => m.senderId === state.user.id || (state.user.role === 'admin' && m.senderId === 'store_admin');
+    bodyEl.innerHTML = _chatState.messages.map(m => {
+      const mine = isMe(m);
+      return `<div class="cp-chat-msg ${mine?'me':'them'}">
+        <div class="cp-chat-bubble">
+          <div class="cp-chat-meta"><strong>${esc(m.senderName)}</strong> · <span>${esc((m.createdAt||'').slice(11,16))}</span></div>
+          <div>${esc(m.text)}</div>
+        </div>
+      </div>`;
+    }).join('');
+    if(!silent) bodyEl.scrollTop = bodyEl.scrollHeight;
+  }catch(e){}
+}
+async function sendChatMessage(e){
+  e.preventDefault();
+  const inp = document.getElementById('cp-chat-input');
+  const text = (inp && inp.value || '').trim();
+  if(!text) return;
+  inp.value = '';
+  try{
+    await apiFetch('/chat/messages', {
+      method: 'POST',
+      body: {
+        peerId: _chatState.peerId,
+        productId: _chatState.productId || null,
+        productName: _chatState.productName || '',
+        text,
+      }
+    });
+    await loadChatMessages();
+    const bodyEl = document.getElementById('cp-chat-body');
+    if(bodyEl) bodyEl.scrollTop = bodyEl.scrollHeight;
+  }catch(err){ showToast(err.message); }
+}
+async function loadChatThreads(){
+  if(!state.user || !state.apiAvailable) return;
+  try{
+    const r = await apiFetch('/chat/threads');
+    state.chatThreads = r.items || [];
+    if(location.hash.startsWith('#/account') || location.hash.startsWith('#/seller-dashboard')) render();
+  }catch(e){}
+}
+function renderChatInboxHtml(){
+  const list = state.chatThreads || [];
+  if(!list.length){
+    return `<div class="empty-state" style="padding:18px;">${L3('لا توجد محادثات بعد. اضغط زر تواصل داخل أي منتج لبدء محادثة.','Aucune conversation pour le moment.','No messages yet. Click Chat on any product to start.')}</div>`;
+  }
+  return `<div class="z2u-other-sellers-list">
+    ${list.map(t => `<div class="z2u-os-row" style="cursor:pointer;" onclick="openBuyerSellerChat('${esc(t.peerId)}','${esc(t.peerName)}','${esc(t.productId||'')}','${esc(t.productName||'')}','${esc(t.peerAvatar||'')}')">
+      <div class="p-seller-link" style="flex:1;min-width:180px;">
+        ${t.peerAvatar ? `<img src="${esc(t.peerAvatar)}" class="p-seller-avatar">` : `<span class="p-seller-initial">${esc(String(t.peerName||'U').charAt(0).toUpperCase())}</span>`}
+        <div>
+          <div style="font-weight:800;font-size:13.5px;">${esc(t.peerName)} ${t.unreadCount?`<span class="z2u-disc-pill">${t.unreadCount}</span>`:''}</div>
+          <div class="muted" style="font-size:12px;">${esc((t.lastMessage||'').slice(0,65))}</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm">${L3('فتح المحادثة','Ouvrir','Open Chat')}</button>
+    </div>`).join('')}
+  </div>`;
+}
 function ensureDashboardLoaded(){
   if(!state.user || !state.apiAvailable) return;
   if(_dashInitUserId === state.user.id) return;
   _dashInitUserId = state.user.id;
   refreshMyOrders();
   loadWalletSummary();
+  loadChatThreads();
   loadMyJobs();
   loadMyApplications();
   loadJobProfile();
@@ -5990,6 +6125,7 @@ function pageAccount(){
         </div>
         <div class="cp-dash-jumps" style="margin-bottom:0;">
           <button type="button" class="cp-dash-jump" onclick="dashJumpTo('dash-orders')">${t('nav_orders')}</button>
+          <button type="button" class="cp-dash-jump" onclick="dashJumpTo('dash-messages')">${L3('المحادثات','Messages','Messages')}</button>
           <button type="button" class="cp-dash-jump" onclick="dashJumpTo('dash-wallet')">${L3('المحفظة والـ API','Portefeuille & API','Wallet & API')}</button>
           ${isSeller() ? `
             <button type="button" class="cp-dash-jump" onclick="dashJumpTo('dash-seller-products')">${L3('منتجاتي للبيع','Mes produits','My Products')}</button>
@@ -6029,6 +6165,16 @@ function pageAccount(){
       </div>
 
       <div class="cp-dash-grid" style="margin-top:18px;">
+        <section class="cp-dash-section" id="dash-messages">
+          <div class="cp-dash-section-head">
+            <div>
+              <h2>${L3('المحادثات المباشرة (البائع والمشتري)','Messagerie directe','Direct Messages')}</h2>
+              <p class="cp-dash-sub">${L3('جميع رسائلك ومحادثاتك المباشرة مع البائعين والمشترين.','Vos conversations directes avec vendeurs et acheteurs.','Your live chats with sellers and buyers.')}</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadChatThreads()">${L3('تحديث','Actualiser','Refresh')}</button>
+          </div>
+          ${renderChatInboxHtml()}
+        </section>
         ${isSeller() ? `
           <section class="cp-dash-section" id="dash-seller">
             <div class="cp-dash-section-head">
@@ -13264,6 +13410,21 @@ html,body{max-width:100%!important;overflow-x:hidden!important;}
   .z2u-os-row{flex-direction:column!important;align-items:stretch!important;}
   .z2u-os-actions{justify-content:space-between!important;}
 }
+/* Buyer-Seller Live Chat Portal */
+.cp-chat-overlay{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;}
+.cp-chat-modal{width:100%;max-width:460px;height:min(620px,88vh);background:var(--surface,#fff);color:var(--text,#111);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28);}
+.cp-chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface);}
+.cp-chat-close{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:20px;line-height:1;cursor:pointer;}
+.cp-chat-context{padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--border);font-size:12.5px;color:var(--text-muted);}
+.cp-chat-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg);}
+.cp-chat-msg{display:flex;width:100%;}
+.cp-chat-msg.me{justify-content:flex-end;}
+.cp-chat-msg.them{justify-content:flex-start;}
+.cp-chat-bubble{max-width:80%;padding:9px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;border:1px solid var(--border);background:var(--surface);color:var(--text);}
+.cp-chat-msg.me .cp-chat-bubble{background:#111827;color:#fff;border-color:#111827;}
+.cp-chat-meta{font-size:11px;opacity:.75;margin-bottom:3px;}
+.cp-chat-foot{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);background:var(--surface);}
+.cp-chat-foot input{flex:1;}
 </style>
 </body>
 </html>
