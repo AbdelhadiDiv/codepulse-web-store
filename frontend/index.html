@@ -5249,24 +5249,37 @@ function pageCheckout(){
   const firstActiveGlobal = globalMethods.find(m => m.active);
   const defaultMethodId = firstActiveGlobal ? firstActiveGlobal.id : (walletCanPay ? 'wallet' : (localMethods.find(m=>m.active)?.id || ''));
 
-  const renderPayOpt = (m, isGlobal) => {
+  const PAY_META = {
+    gsmpay:      { title: 'GSM PAY', sub: L3('بطاقة الدفع الرئيسية','Carte principale','Primary Gateway'), bg: '#fef2f2', fg: '#e50914', badge: L3('موصى به','Recommandé','Primary'), svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>' },
+    stripe_card: { title: 'Visa / Mastercard', sub: L3('البطاقة البنكية و Apple Pay','Carte bancaire','Credit / Debit Card'), bg: '#eff6ff', fg: '#1d4ed8', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 15h4M14 15h4"/></svg>' },
+    binance_pay: { title: 'Binance Pay', sub: L3('تحويل مباشر بدون رسوم','Sans frais','Zero-fee transfer'), bg: '#fefce8', fg: '#ca8a04', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 19 9 12 16 5 9 12 2"/><polygon points="12 14 16 18 12 22 8 18 12 14"/></svg>' },
+    usdt_crypto: { title: 'USDT', sub: 'TRC20 / BEP20', bg: '#ecfdf5', fg: '#059669', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 9h8M12 9v7"/></svg>' },
+    paypal:      { title: 'PayPal', sub: L3('الدفع عبر باي بال','Compte PayPal','PayPal Account'), bg: '#eff6ff', fg: '#003087', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 19l2-12h6a4 4 0 0 1 0 8H9"/><path d="M10 19l1-6h4"/></svg>' },
+  };
+  const renderPayOpt = (m) => {
     const checked = defaultMethodId === m.id ? 'checked' : '';
-    return `<label class="pay-option ${m.active?'':'disabled'}" style="${isGlobal?'border-color:rgba(16,185,129,.35);':''}">
+    const meta = PAY_META[m.id] || { title: m.name, sub: m.instructions || '', bg: '#f3f4f6', fg: '#374151', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>' };
+    const subText = meta.sub || (m.id==='chargily' ? t('chargily_desc') : (m.instructions || ''));
+    return `<label class="cp-pay-card ${m.active?'':'disabled'}">
       <input type="radio" name="pay" value="${esc(m.id)}" ${m.active?'':'disabled'} ${checked}>
-      <span>
-        <strong>${esc(m.name)}</strong>
-        ${m.instructions ? `<br><span style="font-size:11.5px;color:var(--text-muted);font-weight:400;">${esc(m.instructions)}</span>` : ''}
-        ${m.id==='chargily'?`<br><span style="font-size:11.5px;color:var(--text-muted);font-weight:400;">${t('chargily_desc')}</span>`:''}
+      <span class="cp-pay-ico" style="background:${meta.bg};color:${meta.fg};">${meta.svg}</span>
+      <span class="cp-pay-info">
+        <span class="cp-pay-title">${esc(meta.title)}${meta.badge && m.active ? `<span class="cp-pay-badge">${meta.badge}</span>` : ''}${!m.active ? `<span class="cp-pay-badge muted">${t('coming_soon')}</span>` : ''}</span>
+        ${subText ? `<span class="cp-pay-sub">${esc(subText)}</span>` : ''}
       </span>
-      <span class="pay-tag" style="${isGlobal && m.active ? 'background:#ecfdf5;color:#047857;' : ''}">${m.active ? (isGlobal ? L3('تلقائي فوري','Auto Instant','Auto Instant') : t('a_active')) : t('coming_soon')}</span>
+      <span class="cp-pay-radio"></span>
     </label>`;
   };
 
   const walletOpt = state.user ? `
-    <label class="pay-option ${walletCanPay?'':'disabled'}">
+    <label class="cp-pay-card ${walletCanPay?'':'disabled'}">
       <input type="radio" name="pay" value="wallet" ${walletCanPay?'':'disabled'} ${defaultMethodId==='wallet'?'checked':''}>
-      <span><strong>${L3('المحفظة الداخلية (دفع فوري)','Portefeuille interne','Internal Wallet (Instant)')}</strong><br><span style="font-size:11.5px;color:var(--text-muted);font-weight:400;">${L3('الرصيد المتاح: ','Solde disponible : ','Available: ')}${fmtPrice(walletBal)}</span></span>
-      <span class="pay-tag">${walletCanPay ? L3('متاح','Disponible','Ready') : L3('رصيد غير كافٍ','Insuffisant','Low balance')}</span>
+      <span class="cp-pay-ico" style="background:#f3f4f6;color:#111827;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h14v14H5a2 2 0 0 1-2-2V7z"/><path d="M16 12h4"/></svg></span>
+      <span class="cp-pay-info">
+        <span class="cp-pay-title">${L3('رصيد المحفظة','Portefeuille','Wallet Balance')}${!walletCanPay ? `<span class="cp-pay-badge muted">${L3('غير كافٍ','Insuffisant','Low balance')}</span>` : ''}</span>
+        <span class="cp-pay-sub">${L3('المتاح: ','Disponible : ','Available: ')}${fmtPrice(walletBal)}</span>
+      </span>
+      <span class="cp-pay-radio"></span>
     </label>` : '';
 
   const cartItemsPreview = state.cart.map(c => {
@@ -5299,14 +5312,16 @@ function pageCheckout(){
           <a href="#/account" style="font-size:12px;font-weight:700;color:var(--accent);text-decoration:none;">${L3('تعديل الحساب','Modifier','Edit Account')}</a>
         </div>
         <div class="form-group">
-          <label style="font-size:15px;font-weight:800;margin-bottom:8px;display:block;">${L3('الدفع العالمي التلقائي (تسليم فوري بدون تدخل الإدارة)','Paiement Global Automatisé','Automated Global Payment (No Admin Wait)')}</label>
-          ${globalMethods.map(m => renderPayOpt(m, true)).join('')}
-          ${walletOpt}
+          <label style="font-size:14px;font-weight:800;margin-bottom:10px;display:block;">${L3('وسيلة الدفع','Moyen de paiement','Payment Method')}</label>
+          <div class="cp-pay-grid">
+            ${globalMethods.map(m => renderPayOpt(m)).join('')}
+            ${walletOpt}
+          </div>
         </div>
         ${localMethods.length ? `
-        <details style="margin-top:10px;">
-          <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--text-muted);">${L3('طرق دفع إضافية (محلية)','Méthodes locales','Additional local methods')}</summary>
-          <div style="margin-top:8px;">${localMethods.map(m => renderPayOpt(m, false)).join('')}</div>
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--text-muted);">${L3('طرق دفع محلية إضافية','Méthodes locales','Local payment methods')}</summary>
+          <div class="cp-pay-grid" style="margin-top:10px;">${localMethods.map(m => renderPayOpt(m)).join('')}</div>
         </details>` : ''}
         <div class="form-group" style="margin-top:12px;"><label>${t('f_notes')}</label><textarea class="input" id="co-notes" rows="2"></textarea></div>
       </div>
@@ -13490,6 +13505,23 @@ html,body{max-width:100%!important;overflow-x:hidden!important;}
   .product-card .p-seller-name{max-width:74px!important;font-size:11px!important;}
   .product-card .p-vote-btn,.product-card .p-pos-rate{font-size:10px!important;padding:2px 5px!important;}
 }
+/* Clean Checkout Payment Cards */
+.cp-pay-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+@media (max-width:600px){.cp-pay-grid{grid-template-columns:1fr;}}
+.cp-pay-card{position:relative;display:flex;align-items:center;gap:11px;padding:12px 13px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;}
+.cp-pay-card:hover:not(.disabled){border-color:#9ca3af;}
+.cp-pay-card:has(input:checked){border-color:#e50914;background:rgba(229,9,20,.03);box-shadow:0 2px 10px rgba(229,9,20,.08);}
+.cp-pay-card.disabled{opacity:.52;cursor:not-allowed;background:var(--bg);}
+.cp-pay-card input[type="radio"]{position:absolute;opacity:0;pointer-events:none;}
+.cp-pay-ico{width:38px;height:38px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 38px;}
+.cp-pay-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.cp-pay-title{font-size:13.5px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.cp-pay-sub{font-size:11.5px;color:var(--text-muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cp-pay-badge{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:rgba(229,9,20,.1);color:#e50914;}
+.cp-pay-badge.muted{background:var(--bg);color:var(--text-muted);border:1px solid var(--border);}
+.cp-pay-radio{width:18px;height:18px;border-radius:50%;border:2px solid #cbd5e1;flex:0 0 18px;position:relative;transition:border-color .15s ease;}
+.cp-pay-card:has(input:checked) .cp-pay-radio{border-color:#e50914;}
+.cp-pay-card:has(input:checked) .cp-pay-radio::after{content:'';position:absolute;inset:3px;border-radius:50%;background:#e50914;}
 </style>
 </body>
 </html>
