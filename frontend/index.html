@@ -4846,8 +4846,8 @@ function renderHomeShowcaseSections(allProducts, cats){
   ];
 
   const expCards = fillUnique(allProducts.filter(p => p.offer), allProducts).slice(0, 5);
-  const giftStrip = fillUnique(allProducts.filter(p => ['giftcards','games','cards'].includes(p.cat)), allProducts).slice(0, 5);
-  const serviceStrip = fillUnique(allProducts.filter(p => ['subscriptions','software','iptv','music'].includes(p.cat)), allProducts).slice(0, 5);
+  const giftStrip = fillUnique(allProducts.filter(p => ['giftcards','games','cards'].includes(p.cat)), allProducts).slice(0, 4);
+  const serviceStrip = fillUnique(allProducts.filter(p => ['subscriptions','software','iptv','music'].includes(p.cat)), allProducts).slice(0, 4);
   const starSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
   const revs = (state.reviews && state.reviews.length ? state.reviews : [
     { name:{ar:'أحمد ب.',fr:'Ahmed B.',en:'Ahmed B.'}, stars:5, text:{ar:'تم استلام الاشتراك وتفعيله في أقل من دقيقة، خدمة ممتازة وموثوقة.',fr:'Abonnement reçu et activé en moins d\'une minute.',en:'Subscription delivered and activated in under a minute.'} },
@@ -4926,41 +4926,37 @@ function renderHomeShowcaseSections(allProducts, cats){
     </div>
   </section>` : ''}
 
-  <section class="cp-showcase-sec">
+  <section class="cp-fold-showcase">
     <div class="container">
       <div class="cp-band-head dark">
         <h2>${L3('بطاقات الألعاب والهدايا الرائجة','Cartes & Jeux Populaires','Trending Cards & Games')}</h2>
         <a href="#/shop?cat=games" class="cp-discover-pill">${L3('عرض الكل','Tout voir','Discover All')} ›</a>
       </div>
-      <div class="cp-trend-row">
-        ${giftStrip.map(p => `
-          <a href="#/product/${p.id}" class="cp-trend-card">
-            <div class="cp-trend-img-wrap">
-              <img src="${esc(p.img)}" alt="${esc(pname(p))}">
-            </div>
-            <div class="cp-trend-foot">
-              <div class="cp-trend-title">${esc(pname(p))}</div>
-              <div class="cp-trend-price">${fmtPrice(p.price)}</div>
-            </div>
-          </a>
+      <div class="cp-fold-wrapper" data-fold-carousel>
+        ${giftStrip.map((p, idx) => `
+          <div class="cp-fold-item ${idx===0?'unfolded front':'folded '+(idx%2===0?'right':'left')}">
+            <h3>${esc(pname(p))}</h3>
+            <hr>
+            <p class="cp-fold-caption">${fmtPrice(p.price)} · ${Number(p.stock)||0} ${L3('متوفر','en stock','In stock')}</p>
+            <button type="button" onclick="event.stopPropagation();location.hash='#/product/${p.id}';">${L3('اشترِ الآن','Découvrir','Discover')}</button>
+            <img src="${esc(p.img)}" alt="${esc(pname(p))}">
+          </div>
         `).join('')}
       </div>
 
-      <div class="cp-band-head dark" style="margin-top:42px;">
+      <div class="cp-band-head dark" style="margin-top:46px;">
         <h2>${L3('الاشتراكات والخدمات الرقمية','Abonnements & Services','Trending Subscriptions & Digital')}</h2>
         <a href="#/shop?cat=subscriptions" class="cp-discover-pill">${L3('عرض الكل','Tout voir','Discover All')} ›</a>
       </div>
-      <div class="cp-trend-row">
-        ${serviceStrip.map(p => `
-          <a href="#/product/${p.id}" class="cp-trend-card">
-            <div class="cp-trend-img-wrap">
-              <img src="${esc(p.img)}" alt="${esc(pname(p))}">
-            </div>
-            <div class="cp-trend-foot">
-              <div class="cp-trend-title">${esc(pname(p))}</div>
-              <div class="cp-trend-price">${fmtPrice(p.price)}</div>
-            </div>
-          </a>
+      <div class="cp-fold-wrapper" data-fold-carousel>
+        ${serviceStrip.map((p, idx) => `
+          <div class="cp-fold-item ${idx===0?'unfolded front':'folded '+(idx%2===0?'right':'left')}">
+            <h3>${esc(pname(p))}</h3>
+            <hr>
+            <p class="cp-fold-caption">${fmtPrice(p.price)} · ${Number(p.stock)||0} ${L3('متوفر','en stock','In stock')}</p>
+            <button type="button" onclick="event.stopPropagation();location.hash='#/product/${p.id}';">${L3('اشترِ الآن','Découvrir','Discover')}</button>
+            <img src="${esc(p.img)}" alt="${esc(pname(p))}">
+          </div>
         `).join('')}
       </div>
     </div>
@@ -8151,6 +8147,53 @@ function initFocusFlowCarousel(){
   stage.onpointercancel = () => { startX = null; };
   update();
 }
+function initFoldCarousels(){
+  document.querySelectorAll('[data-fold-carousel]').forEach((wrapper) => {
+    const dests = [...wrapper.querySelectorAll('.cp-fold-item')];
+    if(!dests.length) return;
+    let active = 0;
+    const isEvenIdx = (v) => v % 2 === 0;
+    function update(){
+      dests.forEach((dest, index) => {
+        dest.className = 'cp-fold-item';
+        if(index === active){
+          dest.classList.add('unfolded', isEvenIdx(index) ? 'front' : 'back');
+        }else{
+          dest.classList.add('folded');
+          if(active === null || index < active){
+            dest.classList.add(isEvenIdx(index) ? 'left' : 'right');
+          }else{
+            dest.classList.add(isEvenIdx(index) ? 'right' : 'left');
+          }
+        }
+      });
+    }
+    wrapper.addEventListener('mouseover', (e) => {
+      const dest = e.target.closest('.cp-fold-item');
+      if(!dest) return;
+      const idx = dests.indexOf(dest);
+      if(idx === -1 || idx === active) return;
+      active = idx;
+      update();
+    });
+    wrapper.addEventListener('click', (e) => {
+      const dest = e.target.closest('.cp-fold-item');
+      if(!dest) return;
+      const idx = dests.indexOf(dest);
+      if(idx !== -1 && idx !== active){
+        active = idx;
+        update();
+      }
+    });
+    let leaveTimer = null;
+    wrapper.addEventListener('mouseleave', () => {
+      clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(() => { active = 0; update(); }, 350);
+    });
+    wrapper.addEventListener('mouseenter', () => { clearTimeout(leaveTimer); });
+    update();
+  });
+}
 function adminUploadPromoFile(input){
   const file = input && input.files && input.files[0];
   if(!file) return;
@@ -8270,6 +8313,7 @@ function render(){
   app.innerHTML = html;
   initPromoSlider();
   initFocusFlowCarousel();
+  initFoldCarousels();
   document.title = title;
   highlightActiveNav();
   if(!isSameRoute){
@@ -14068,17 +14112,33 @@ html[data-theme="dark"] .cp-view-btn.active{color:#fff;}
 .cp-tile-badge{position:absolute;top:8px;inset-inline-end:8px;background:#e50914;color:#fff;font-size:12.5px;font-weight:900;padding:3px 9px;border-radius:6px;z-index:1;}
 .cp-tile-name{position:absolute;inset-inline:0;bottom:0;padding:8px 10px;background:linear-gradient(to top,rgba(0,0,0,.92),transparent);color:#fff;font-size:13.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
-.cp-trend-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;}
-@media (max-width:980px){.cp-trend-row{grid-template-columns:repeat(3,minmax(0,1fr));}}
-@media (max-width:560px){.cp-trend-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}}
-.cp-trend-card{border-radius:12px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;text-decoration:none;border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.04);transition:transform .16s,border-color .16s;}
-.cp-trend-card:hover{transform:translateY(-3px);border-color:#e50914;}
-.cp-trend-img-wrap{height:122px;overflow:hidden;background:var(--bg);}
-.cp-trend-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s;}
-.cp-trend-card:hover .cp-trend-img-wrap img{transform:scale(1.05);}
-.cp-trend-foot{padding:11px 12px;display:flex;flex-direction:column;gap:4px;}
-.cp-trend-title{color:var(--text);font-size:14.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.cp-trend-price{color:#e50914;font-size:15px;font-weight:900;}
+/* 3D Folding Accordion Showcase (Adapted Destination Carousel) */
+.cp-fold-showcase{padding:42px 0;}
+.cp-fold-wrapper{display:flex;width:100%;height:380px;perspective:650px;transform-style:preserve-3d;direction:ltr;border-radius:16px;overflow:hidden;background:#00080e;box-shadow:0 16px 40px rgba(0,0,0,.16);}
+.cp-fold-item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#fff;text-shadow:0 2px 10px #00080e;transition:all 220ms ease-out;overflow:hidden;cursor:pointer;direction:rtl;padding:16px;text-align:center;}
+.cp-fold-item h3{margin:0!important;font-size:24px!important;font-weight:900!important;color:#fff!important;line-height:1.25;}
+.cp-fold-item hr{height:2px;background:#e50914;border:none;width:54px;margin:12px auto;}
+.cp-fold-caption{margin:0;font-size:16px;font-weight:800;color:#f3f4f6;}
+.cp-fold-item button{border:none;background:#e50914;font-family:inherit;color:#fff;font-size:14px;font-weight:900;padding:10px 24px;margin-top:14px;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px rgba(229,9,20,.4);transition:background .15s,transform .15s;}
+.cp-fold-item button:hover{background:#ff1a26;transform:scale(1.04);}
+.cp-fold-item img{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover;filter:brightness(.68);}
+.cp-fold-item::after{content:"";position:absolute;inset:0;transition:opacity 150ms ease-in;mix-blend-mode:multiply;opacity:0;pointer-events:none;}
+.cp-fold-item.unfolded{flex:8 1;}
+.cp-fold-item.unfolded.front{transform:translateZ(20px);}
+.cp-fold-item.unfolded.back{transform:translateZ(-20px);}
+.cp-fold-item.unfolded.back::after{background:linear-gradient(to right,#000 0%,#fff 25%,#fff 75%,#000 100%);opacity:.45;}
+.cp-fold-item.folded{flex:1 8;}
+.cp-fold-item.folded h3,.cp-fold-item.folded hr,.cp-fold-item.folded p,.cp-fold-item.folded button{display:none;}
+.cp-fold-item.folded::after{opacity:.6;}
+.cp-fold-item.folded.right{transform:rotateY(-30deg) scaleX(1.16);}
+.cp-fold-item.folded.right::after{background:linear-gradient(to left,#fff,#000);}
+.cp-fold-item.folded.left{transform:rotateY(30deg) scaleX(1.16);}
+.cp-fold-item.folded.left::after{background:linear-gradient(to right,#fff,#000);}
+@media (max-width:700px){
+  .cp-fold-wrapper{height:280px;}
+  .cp-fold-item h3{font-size:18px!important;}
+  .cp-fold-caption{font-size:13.5px;}
+}
 
 .cp-community-band{padding:44px 0;background:var(--bg);}
 .cp-comm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
