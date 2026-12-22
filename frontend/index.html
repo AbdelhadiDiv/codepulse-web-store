@@ -13110,6 +13110,33 @@ body.cp-dashboard-mode .wa-float{display:none!important;}
 .z2u-offer-img-wrap{position:relative;display:block;width:100%;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--surface-2,#f3f4f6);margin-bottom:10px;border:1px solid var(--border);}
 .z2u-offer-thumb{width:100%;height:100%;object-fit:cover;display:block;}
 .z2u-offer-badge{position:absolute;top:8px;inset-inline-start:8px;background:#e11d48;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;}
+
+/* Global Mobile Responsive Fixes (all phones 320px - 980px) */
+html,body{max-width:100%!important;overflow-x:hidden!important;}
+@media(max-width:980px){
+  .header-inner{flex-wrap:wrap!important;padding:8px 12px!important;gap:8px!important;min-height:auto!important;}
+  .logo{flex:0 0 auto!important;gap:7px!important;}
+  .cp-brand-logo{width:34px!important;height:34px!important;}
+  #store-name{font-size:16px!important;}
+  .header-actions{flex:1 1 auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:6px!important;min-width:0!important;}
+  .header-actions .currency-switch,
+  .header-actions .lang-buttons{display:none!important;}
+  .header-actions #lang-select{display:inline-block!important;height:34px!important;padding:0 6px!important;font-size:12px!important;border-radius:8px!important;}
+  .header-actions .icon-btn{width:34px!important;height:34px!important;padding:0!important;}
+  .header-login{display:inline-flex!important;align-items:center!important;gap:6px!important;padding:4px 9px!important;height:34px!important;border-radius:999px!important;border:1px solid var(--border)!important;background:var(--surface)!important;font-size:12px!important;max-width:145px!important;}
+  .header-login [data-login-label]{max-width:86px!important;font-size:12px!important;}
+  .cp-hdr-avatar,.cp-hdr-avatar-init{width:24px!important;height:24px!important;flex:0 0 24px!important;font-size:11px!important;}
+  .search-bar-mobile{width:100%!important;padding:0 12px 8px!important;}
+  .mobile-search-row{width:100%!important;}
+}
+@media(max-width:520px){
+  .container{padding-inline:12px!important;}
+  .z2u-offer-grid,.products-grid,.grid-2,.grid-3,.grid-4{grid-template-columns:1fr!important;}
+  .section-head{flex-wrap:wrap!important;gap:8px!important;}
+  .cart-layout{grid-template-columns:1fr!important;}
+  .hero-title,.ok-auth-title{font-size:22px!important;line-height:1.35!important;}
+  .header-login [data-login-label]{max-width:68px!important;}
+}
 </style>
 </body>
 </html>
